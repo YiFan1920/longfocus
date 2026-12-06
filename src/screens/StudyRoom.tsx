@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
 import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
 import { SceneStage } from '../components/SceneStage';
-import { BiscuitCanvas, GiftIcon, outfitOf } from '../components/pixel';
+import { GiftIcon, outfitOf } from '../components/pixel';
 import { Modal } from './Modals';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 
@@ -16,7 +16,7 @@ const mins = (ms: number) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
 const fmt = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
 
 export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: () => void }) {
-  const session = useStore(s => s.session)!, eq = useStore(s => s.equipped), roomColour = useStore(s => s.roomColour), tipSeen = useStore(s => s.studyTipSeen), stillScene = useStore(s => s.stillScene), tstyle = useStore(s => s.timer), goals = useStore(s => s.goals), owned = useStore(s => s.owned);
+  const session = useStore(s => s.session)!, eq = useStore(s => s.equipped), roomColour = useStore(s => s.roomColour), tipSeen = useStore(s => s.studyTipSeen), stillScene = useStore(s => s.stillScene), petSeen = useStore(s => s.petTipSeen), tstyle = useStore(s => s.timer), goals = useStore(s => s.goals), owned = useStore(s => s.owned);
   const [now, setNow] = useState(Date.now());
   const [panel, setPanel] = useState<null | 'goals' | 'bg' | 'timer'>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -41,8 +41,8 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   const anim = paused ? 'Sit (puppy eyes)' : 'Studying';
 
   return <div className={'room' + (plain ? (dark ? ' light dark' : ' light') : '')} style={plain ? { background: colour.hex } : undefined}>
-    {plain ? <div className="plain-dog"><BiscuitCanvas outfit={outfitOf(eq)} anim={anim} auto={false} scale={11} /></div>
-      : <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} />}
+    <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} glow={dark}
+      hint={petSeen ? undefined : 'click to pet me'} onPet={() => { if (!petSeen) setState(s => { s.petTipSeen = true; }); }} />
     <div className="topbar">
       <div style={{ display: 'flex', alignItems: 'center' }}>
         <span className="brand">LongFocus</span>

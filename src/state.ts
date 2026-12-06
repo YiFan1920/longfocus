@@ -18,7 +18,8 @@ export interface State {
   onboarded: boolean;
   roomColour: string;           // colour of the Plain background (a ROOM_COLOURS id)
   studyTipSeen: boolean;        // the "set your scene & goals here" bubble in the study room
-  stillScene: boolean;          // freeze the background scene's animation (Biscuit still moves)
+  stillScene: boolean;
+  petTipSeen: boolean;           // Biscuit's "click to pet me" bubble in the study room          // freeze the background scene's animation (Biscuit still moves)
   timer: { font: TimerFont; colour: string; showSeconds: boolean };
   owned: string[];
   equipped: { fur: string; clothing: string | null; accessory: string | null; background: string };
@@ -43,6 +44,7 @@ const fresh = (): State => ({
   roomColour: 'white',
   studyTipSeen: false,
   stillScene: false,
+  petTipSeen: false,
   timer: { font: 'pixel', colour: 'auto', showSeconds: true },
   owned: [...starter, ...unlocks()],
   equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'plain' },

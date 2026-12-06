@@ -14,8 +14,20 @@ const LOADERS: Record<string, () => Promise<any>> = {
 const X0 = 500, Y0 = 340, S = 10;
 
 /** A full background scene with Biscuit sitting in it. Fills its parent, cropping to keep the 16:10 picture filled. */
-export function SceneStage({ scene, outfit, anim, onPet, paused = false, still = false }: { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean; still?: boolean }) {
+/**
+ * scene 'plain' draws no room: just Biscuit and a floor line on the page colour, in the same spot and size as in the scenes.
+ * hint shows a speech bubble from Biscuit's head (e.g. "click to pet me").
+ */
+export function SceneStage({ scene, outfit, anim, onPet, paused = false, still = false, hint, glow = false }:
+  { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean; still?: boolean; hint?: string; glow?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [fit, setFit] = useState({ k: 1, ox: 0, oy: 0, w: 1440 });
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const ro = new ResizeObserver(() => { const r = c.getBoundingClientRect(), k = Math.max(r.width / 1440, r.height / 900); setFit({ k, ox: (r.width - 1440 * k) / 2, oy: (r.height - 900 * k) / 2, w: r.width }); });
+    ro.observe(c); return () => ro.disconnect();
+  }, []);
+  const glowRef = useRef(glow); glowRef.current = glow;
   const dog = useRef<any>(null);
   const outfitRef = useRef(outfit); outfitRef.current = outfit;
   const pausedRef = useRef(paused); pausedRef.current = paused;
@@ -26,6 +38,25 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false, still =
 
   useEffect(() => {
     let alive = true, raf = 0;
+    if (scene === 'plain') {
+      const c = ref.current!, ctx = c.getContext('2d')!;
+      let last = performance.now();
+      setLoaded(scene);
+      const frame = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        ctx.clearRect(0, 0, 1440, 900);
+        if (glowRef.current) { // soft light behind Biscuit so he reads on dark colours
+          const g = ctx.createRadialGradient(X0 + 200, Y0 + 110, 20, X0 + 200, Y0 + 110, 330);
+          g.addColorStop(0, '#ffffff22'); g.addColorStop(1, '#ffffff00'); ctx.fillStyle = g; ctx.fillRect(0, 0, 1440, 900);
+        }
+        ctx.fillStyle = '#EFE7DC'; ctx.fillRect(X0 + 4 * S, Y0 + 21 * S, 38 * S, S);
+        dog.current.tick(dt);
+        dog.current.draw(ctx, outfitRef.current, X0, Y0, S);
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      return () => { alive = false; cancelAnimationFrame(raf); };
+    }
     LOADERS[scene]().then(mod => {
       if (!alive) return;
       const sc = mod.create({ roomUrl: ROOMS[scene] });
@@ -67,5 +98,7 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false, still =
   return <>
     <canvas ref={ref} width={1440} height={900} className="stage-canvas" onClick={click} role="img" aria-label="Biscuit studying in the background scene" />
     {loaded !== scene && <div className="stage-loading">Setting up the room…</div>}
+    {hint && <button className="bubble pet-tip" style={{ left: Math.min(fit.ox + (X0 + 356) * fit.k, fit.w - 170), top: fit.oy + (Y0 + 10) * fit.k, transform: `translateY(-100%)` }}
+      onClick={() => { dog.current.play('Pet'); setTimeout(() => dog.current.play(anim), 2400); onPet?.(); }}>{hint}</button>}
   </>;
 }
