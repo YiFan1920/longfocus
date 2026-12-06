@@ -83,7 +83,7 @@ export function GlassTimer({ text, font, size, light }: { text: string; font: Ti
     g.fillStyle = sheen; g.fillText(text, bx, by);
     // Bright rim, strongest at the top like light catching the edge.
     const rim = g.createLinearGradient(0, top, 0, bottom);
-    rim.addColorStop(0, 'rgba(255,255,255,.95)'); rim.addColorStop(1, 'rgba(255,255,255,.3)');
+    rim.addColorStop(0, 'rgba(255,255,255,.5)'); rim.addColorStop(1, 'rgba(255,255,255,.14)');
     g.lineWidth = Math.max(1, size * 0.009); g.strokeStyle = rim; g.strokeText(text, bx, by);
     setShine(c.toDataURL());
   }, [text, font, size, light, f.family, f.weight, f.tracking]);

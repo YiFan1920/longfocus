@@ -411,3 +411,8 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 .onb.closing .onb-body, .onb.closing .onb-top { animation: onbcontent .45s cubic-bezier(.4, 0, .2, 1) forwards; }
 @keyframes onbout { 0%, 25% { opacity: 1 } 100% { opacity: 0 } }
 @keyframes onbcontent { to { opacity: 0; transform: translateY(-14px) scale(.985) } }
+/* pop-ups close with a short fade and sink */
+.scrim.closing { animation: scrimout .24s ease forwards; pointer-events: none; }
+.scrim.closing .modal { animation: modalout .24s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes scrimout { to { opacity: 0 } }
+@keyframes modalout { to { opacity: 0; transform: translateY(10px) scale(.97) } }

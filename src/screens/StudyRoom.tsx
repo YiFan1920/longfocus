@@ -1,10 +1,10 @@
 import { THUMBS } from '../scenes/images';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
 import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
 import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
-import { Modal } from './Modals';
+import { Modal, useClosing } from './Modals';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 import { GlassTimer, TIMER_FONTS, useDigitScale } from '../components/TimerText';
 import { useViewport } from '../components/BlindBox';
@@ -23,6 +23,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [draft, setDraft] = useState('');
   const dk = useDigitScale();
+  const [endClosing, closeEnd] = useClosing(useCallback(() => setConfirmEnd(false), []));
   const { w: vw } = useViewport();
   const paused = session.pausedAt !== null;
   const left = remainingMs(session, now);
@@ -120,11 +121,11 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
     </div>}
     <div className="waiting glass"><span className="gift"><GiftIcon series={session.series} size={28} /></span><span>Waiting at the finish<b>{SERIES[session.series].box} · {session.minutes} min</b></span></div>
 
-    {confirmEnd && <Modal onClose={() => setConfirmEnd(false)} className="prestudy" label="End session early">
+    {confirmEnd && <Modal onClose={closeEnd} closing={endClosing} className="prestudy" label="End session early">
       <h2 style={{ fontSize: 34 }}>End this session?</h2>
       <p style={{ color: 'var(--muted)' }}>You have {fmt(left)} to go. If you stop now, the {SERIES[session.series].box} stays locked. Biscuit will be right here next time.</p>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-        <button className="btn btn-light" onClick={() => setConfirmEnd(false)}>Keep studying</button>
+        <button className="btn btn-light" onClick={closeEnd}>Keep studying</button>
         <button className="btn btn-dark" onClick={() => { setState(s => { s.session = null; }); onQuit(); }}>End session</button>
       </div>
     </Modal>}

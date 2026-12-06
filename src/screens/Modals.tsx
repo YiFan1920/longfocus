@@ -1,18 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ITEMS, RARITY, SERIES, byId, oddsOf, seriesItems, type Item, type SeriesId } from '../engine/items';
 import { setState, useStore } from '../state';
 import { BiscuitCanvas, FurSwatch, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
 import { BlindBox, useViewport } from '../components/BlindBox';
 import { PixelCorners } from '../components/PixelCorners';
 
-export function Modal({ onClose, children, className, label, stacked = false }: { onClose: () => void; children: React.ReactNode; className?: string; label: string; stacked?: boolean }) {
+/** Closing with a short fade: returns [closing, close]. Pass closing to <Modal> and use close() for every way out. */
+export function useClosing(onClose: () => void, ms = 240): [boolean, () => void] {
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(() => { onClose(); setClosing(false); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
+  }, [closing, onClose, ms]);
+  return [closing, close];
+}
+
+export function Modal({ onClose, children, className, label, stacked = false, closing = false }: { onClose: () => void; children: React.ReactNode; className?: string; label: string; stacked?: boolean; closing?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Escape closes only the top pop-up when two are open.
     const k = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const all = document.querySelectorAll('.scrim'); if (all[all.length - 1] === ref.current) onClose(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, [onClose]);
-  return <div ref={ref} className={'scrim' + (stacked ? ' stacked' : '')} onMouseDown={e => e.target === e.currentTarget && onClose()}>
+  return <div ref={ref} className={'scrim' + (stacked ? ' stacked' : '') + (closing ? ' closing' : '')} onMouseDown={e => e.target === e.currentTarget && onClose()}>
     <div className={'modal ' + (className ?? '')} role="dialog" aria-modal="true" aria-label={label}>{children}</div>
   </div>;
 }
@@ -109,12 +120,13 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 const Arrow = () => <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M0 4.5h7V0l7 6-7 6V7.5H0z" fill="currentColor" /></svg>;
 
 /* ---------- Series & odds ---------- */
-export function OddsModal({ initial, onClose, stacked = false }: { initial: SeriesId; onClose: () => void; stacked?: boolean }) {
+export function OddsModal({ initial, onClose: done, stacked = false }: { initial: SeriesId; onClose: () => void; stacked?: boolean }) {
+  const [closing, onClose] = useClosing(done);
   const [s, setS] = useState<SeriesId>(initial);
   const owned = useStore(st => st.owned);
   const items = seriesItems(s).filter(i => !i.starter);
   const have = items.filter(i => owned.includes(i.id)).length;
-  return <Modal onClose={onClose} className="odds" label={`${SERIES[s].name} series odds`} stacked={stacked}>
+  return <Modal onClose={onClose} className="odds" label={`${SERIES[s].name} series odds`} stacked={stacked} closing={closing}>
     <div className="modal-head">
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><GiftIcon series={s} size={48} />
         <div><div className="eyebrow">{SERIES[s].minutes}-min blind box · what could be inside</div><h2>{SERIES[s].name} Series</h2></div></div>
@@ -141,7 +153,8 @@ function OddCard({ item, owned }: { item: Item; owned: boolean }) {
 }
 
 /* ---------- Customize ---------- */
-export function Customize({ onClose }: { onClose: () => void }) {
+export function Customize({ onClose: done }: { onClose: () => void }) {
+  const [closing, onClose] = useClosing(done);
   const eq = useStore(s => s.equipped), owned = useStore(s => s.owned);
   const [tab, setTab] = useState<'clothing' | 'accessory'>('clothing');
   const furs = seriesItems('fur').filter(i => owned.includes(i.id));
@@ -149,7 +162,7 @@ export function Customize({ onClose }: { onClose: () => void }) {
   const total = (s: SeriesId) => seriesItems(s).length;
   const toggle = (it: Item) => setState(s => { const k = it.series as 'clothing' | 'accessory'; s.equipped[k] = s.equipped[k] === it.id ? null : it.id; });
   const wearing = [byId(eq.clothing), byId(eq.accessory)].filter(Boolean) as Item[];
-  return <Modal onClose={onClose} className="customize" label="Customize Biscuit">
+  return <Modal onClose={onClose} className="customize" label="Customize Biscuit" closing={closing}>
     <div className="preview">
       <div className="eyebrow">PREVIEW</div><h2>Biscuit</h2>
       <BiscuitCanvas outfit={outfitOf(eq)} scale={10} />
@@ -175,13 +188,14 @@ export function Customize({ onClose }: { onClose: () => void }) {
 }
 
 /* ---------- Pre-study setup ---------- */
-export function PreStudy({ onClose, onStart, onSeries }: { onClose: () => void; onStart: (subject: string, minutes: number, series: SeriesId) => void; onSeries: (s: SeriesId) => void }) {
+export function PreStudy({ onClose: done, onStart, onSeries }: { onClose: () => void; onStart: (subject: string, minutes: number, series: SeriesId) => void; onSeries: (s: SeriesId) => void }) {
+  const [closing, onClose] = useClosing(done);
   const owned = useStore(s => s.owned), lastMinutes = useStore(s => s.lastMinutes);
   const [subject, setSubject] = useState('');
   const [series, setSeries] = useState<SeriesId>(SERIES_IDS.find(s => SERIES[s].minutes === lastMinutes) ?? 'clothing');
   const pool = seriesItems(series).filter(i => !i.starter && !owned.includes(i.id)).sort((a, b) => oddsOf(a) - oddsOf(b));
   const complete = pool.length === 0;
-  return <Modal onClose={onClose} className="prestudy" label="Set up your study session">
+  return <Modal onClose={onClose} className="prestudy" label="Set up your study session" closing={closing}>
     <div className="modal-head"><h2>Ready, set, study</h2><Close onClick={onClose} /></div>
     <div className="label">What are you studying today? <small>Optional</small></div>
     <input className="input" value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g. Biology – Chapter 5 revision" maxLength={60} autoFocus />
