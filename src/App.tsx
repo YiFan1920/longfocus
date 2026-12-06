@@ -12,7 +12,10 @@ type Sheet = null | 'onboarding' | 'customize' | 'prestudy' | { odds: SeriesId; 
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() => getState().session ? 'study' : 'home');
-  const [sheet, setSheet] = useState<Sheet>(() => getState().onboarded ? null : 'onboarding');
+  // Everyone lands on the home page. First-timers see the onboarding when they first press Start Studying, then carry on to set-up.
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [afterOnboarding, setAfterOnboarding] = useState<Sheet>(null);
+  const startStudying = () => { if (getState().onboarded) setSheet('prestudy'); else { setAfterOnboarding('prestudy'); setSheet('onboarding'); } };
   const eq = useStore(s => s.equipped), pending = useStore(s => s.pending);
   const finish = useCallback(() => { completeSession(); setScreen('complete'); }, []);
   const openOdds = (s: SeriesId) => setSheet(prev => ({ odds: s, back: prev && typeof prev === 'object' ? prev.back : prev }));
@@ -32,7 +35,7 @@ export default function App() {
       <button className="bubble" onClick={() => setSheet('customize')} aria-label="Dress up Biscuit">dress me up</button>
     </div>
     <div className="actions">
-      <button className="btn btn-dark" onClick={() => setSheet('prestudy')}>Start Studying →</button>
+      <button className="btn btn-dark" onClick={startStudying}>Start Studying →</button>
       <button className="btn btn-light" onClick={() => setSheet('onboarding')}>See how it works</button>
     </div>
     {pending?.itemId && <div className="pending"><GiftIcon series={pending.series} size={34} /><span>You have an unopened <b>{SERIES[pending.series].box}</b></span><button className="btn btn-dark" style={{ minHeight: 36, padding: '6px 16px' }} onClick={() => setScreen('opening')}>Open</button></div>}
@@ -41,7 +44,7 @@ export default function App() {
   return <>
     <PixelCursor active={isHome} />
     {body}
-    {base === 'onboarding' && <Onboarding onDone={() => setSheet(null)} />}
+    {base === 'onboarding' && <Onboarding onDone={() => { setSheet(afterOnboarding); setAfterOnboarding(null); }} />}
     {base === 'customize' && <Customize onClose={() => setSheet(null)} />}
     {base === 'prestudy' && <PreStudy onClose={() => setSheet(null)} onSeries={openOdds} onStart={(subj, min, series) => { startSession(subj, min, series); setSheet(null); setScreen('study'); }} />}
     {sheet && typeof sheet === 'object' && <OddsModal initial={sheet.odds} stacked={!!sheet.back} onClose={() => setSheet(sheet.back)} />}
