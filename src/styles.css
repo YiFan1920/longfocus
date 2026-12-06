@@ -332,3 +332,37 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .room .study-tip { position: absolute; left: auto; right: 24px; top: 74px; z-index: 6; }
 .room .study-tip::after { left: auto; right: 46%; top: -11px; width: 12px; height: 9px; clip-path: polygon(0 100%, 100% 100%, 35% 0); }
 @media (max-width: 820px) { .room .study-tip { right: 16px; top: 120px; font-size: 18px; } }
+
+/* timer styles (free for everyone) */
+.timer span { display: inline-block; }
+.timer.tf-serif { font-family: var(--serif); font-size: clamp(96px, 16vw, 210px); letter-spacing: -.01em; }
+.timer.tf-rounded { font-family: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; font-weight: 800; font-size: clamp(80px, 13vw, 170px); letter-spacing: -.02em; }
+.timer.tf-clean { font-family: Inter, system-ui, sans-serif; font-weight: 200; font-size: clamp(84px, 14vw, 180px); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.timer.tc-ink, .timer.tc-blush, .timer.tc-sky, .timer.tc-butter, .timer.tc-mint, .timer.tc-white { text-shadow: none; }
+.room:not(.light) .timer.tc-white { text-shadow: 0 4px 18px #1a103066; }
+.timer.tc-glass { text-shadow: none; color: #fff; }
+.timer.tc-glass span { padding: .06em .28em .1em; border-radius: .28em; background: #ffffff2e; border: 1px solid #ffffff66; box-shadow: inset 0 1px 0 #ffffffaa, 0 10px 40px -12px #0003; -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); }
+.room.light:not(.dark) .timer.tc-glass { color: #1F1C19cc; }
+.room.light:not(.dark) .timer.tc-glass span { background: #ffffff8c; border-color: #ffffffcc; box-shadow: inset 0 1px 0 #fff, 0 12px 40px -14px #0002; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; background: var(--sunken); }
+.seg button { flex: 1; border: 0; border-radius: 9px; background: none; padding: 7px; font-weight: 600; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.font-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.font-tile { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 0; font-size: 18px; color: var(--ink); }
+.font-tile[aria-pressed="true"] { border: 2px solid var(--primary); padding: 8px 0; }
+.font-tile.tf-pixel { font-family: var(--pixel); font-size: 22px; }
+.font-tile.tf-serif { font-family: var(--serif); font-size: 22px; }
+.font-tile.tf-rounded { font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; }
+.font-tile.tf-clean { font-family: Inter, system-ui, sans-serif; font-weight: 200; font-size: 19px; }
+.tc-sw-auto { background: var(--sunken); color: var(--muted); font: 600 11px/1 Inter, system-ui, sans-serif; display: grid; place-items: center; }
+.tc-sw-auto::before { content: 'A'; }
+.tc-sw-glass { background: linear-gradient(135deg, #ffffff 0%, #E6EEF8 45%, #F6E9F4 100%); box-shadow: inset 0 1px 0 #fff; }
+.swatch.on.tc-sw-glass { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--primary); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; font-size: 14px; cursor: pointer; }
+.toggle-row small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.toggle-row input { appearance: none; -webkit-appearance: none; flex: none; width: 40px; height: 24px; border-radius: 999px; background: #DDD6CB; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+.toggle-row input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px #0003; }
+.toggle-row input:checked { background: var(--primary); }
+.toggle-row input:checked::after { transform: translateX(16px); }
+.toggle-row input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.test-finish { position: absolute; right: 20px; bottom: 20px; z-index: 5; border: 1px dashed #C2410C; background: #FFF7ED; color: #9A3412; font-weight: 600; font-size: 12px; border-radius: 999px; padding: 8px 14px; }

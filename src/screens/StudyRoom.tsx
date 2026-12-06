@@ -1,18 +1,24 @@
 import { THUMBS } from '../scenes/images';
 import { useEffect, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
-import { getState, remainingMs, setState, useStore } from '../state';
+import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
 import { SceneStage } from '../components/SceneStage';
 import { BiscuitCanvas, GiftIcon, outfitOf } from '../components/pixel';
 import { Modal } from './Modals';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 
+const FONTS: { id: TimerFont; name: string }[] = [{ id: 'pixel', name: 'Pixel' }, { id: 'serif', name: 'Serif' }, { id: 'rounded', name: 'Rounded' }, { id: 'clean', name: 'Clean' }];
+const TIMER_COLOURS = [
+  { id: 'auto', name: 'Auto', hex: '' }, { id: 'glass', name: 'Glass', hex: '' }, { id: 'ink', name: 'Ink', hex: '#1F1C19' }, { id: 'white', name: 'White', hex: '#FFFDF8' },
+  { id: 'blush', name: 'Blush', hex: '#E58BA3' }, { id: 'sky', name: 'Sky', hex: '#6E94D6' }, { id: 'butter', name: 'Butter', hex: '#E6B634' }, { id: 'mint', name: 'Mint', hex: '#56A97B' },
+];
+const mins = (ms: number) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
 const fmt = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
 
 export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: () => void }) {
-  const session = useStore(s => s.session)!, eq = useStore(s => s.equipped), roomColour = useStore(s => s.roomColour), tipSeen = useStore(s => s.studyTipSeen), goals = useStore(s => s.goals), owned = useStore(s => s.owned);
+  const session = useStore(s => s.session)!, eq = useStore(s => s.equipped), roomColour = useStore(s => s.roomColour), tipSeen = useStore(s => s.studyTipSeen), stillScene = useStore(s => s.stillScene), tstyle = useStore(s => s.timer), goals = useStore(s => s.goals), owned = useStore(s => s.owned);
   const [now, setNow] = useState(Date.now());
-  const [panel, setPanel] = useState<null | 'goals' | 'bg'>(null);
+  const [panel, setPanel] = useState<null | 'goals' | 'bg' | 'timer'>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [draft, setDraft] = useState('');
   const paused = session.pausedAt !== null;
@@ -27,7 +33,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   });
   const bgs = seriesItems('background').filter(i => owned.includes(i.id) && i.scene !== 'plain');
   const allScenes = seriesItems('background').filter(i => i.scene !== 'plain').length;
-  const open = (p: 'goals' | 'bg') => { setPanel(panel === p ? null : p); if (!tipSeen) setState(s => { s.studyTipSeen = true; }); };
+  const open = (p: 'goals' | 'bg' | 'timer') => { setPanel(panel === p ? null : p); if (!tipSeen) setState(s => { s.studyTipSeen = true; }); };
   const done = goals.filter(g => g.done).length;
   const scene = seriesItems('background').find(i => i.id === eq.background)?.scene ?? 'plain';
   const plain = scene === 'plain';
@@ -36,7 +42,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
 
   return <div className={'room' + (plain ? (dark ? ' light dark' : ' light') : '')} style={plain ? { background: colour.hex } : undefined}>
     {plain ? <div className="plain-dog"><BiscuitCanvas outfit={outfitOf(eq)} anim={anim} auto={false} scale={11} /></div>
-      : <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} />}
+      : <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} />}
     <div className="topbar">
       <div style={{ display: 'flex', alignItems: 'center' }}>
         <span className="brand">LongFocus</span>
@@ -44,7 +50,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button className={'chip glass' + (panel === 'bg' ? ' active' : '')} onClick={() => open('bg')}>▣ Background</button>
-        <span className="chip glass">◷ {session.minutes} min</span>
+        <button className={'chip glass' + (panel === 'timer' ? ' active' : '')} onClick={() => open('timer')} aria-label="Timer style">◷ {session.minutes} min</button>
         <button className={'chip glass' + (panel === 'goals' ? ' active' : '')} onClick={() => open('goals')}>☰ Goals {goals.length ? `${done}/${goals.length}` : ''}</button>
       </div>
     </div>
@@ -75,14 +81,35 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <div className="bg-grid">{bgs.map(b => <button key={b.id} className={'bg-tile' + (eq.background === b.id ? ' on' : '')} onClick={() => setState(s => { s.equipped.background = b.id; })} aria-pressed={eq.background === b.id}>
         {eq.background === b.id && <span className="tick">✓</span>}
         <img src={THUMBS[b.scene!]} alt="" /><span>{b.name}<small>{eq.background === b.id ? 'In use' : 'Tap to use'}</small></span></button>)}</div>
+      {!plain && <label className="toggle-row"><span>Still scene<small>Freeze the room's animation. Biscuit keeps moving.</small></span>
+        <input type="checkbox" role="switch" checked={stillScene} onChange={e => setState(s => { s.stillScene = e.target.checked; })} /></label>}
       {bgs.length < allScenes && <div className="bg-note"><GiftIcon series="background" size={20} />More scenes come from 120-min blind boxes. Finish a long study session to earn one.</div>}
     </div>}
 
-    <div className="timer" aria-live="off">{fmt(left)}</div>
+    {panel === 'timer' && <div className="popover">
+      <div className="pop-head"><div><div className="eyebrow">Timer</div><h3>Style your timer</h3></div>
+        <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button></div>
+      <div className="label" style={{ margin: '12px 0 8px' }}>Show</div>
+      <div className="seg" role="group" aria-label="Timer display">
+        <button aria-pressed={tstyle.showSeconds} onClick={() => setState(s => { s.timer.showSeconds = true; })}>{fmt(left)}</button>
+        <button aria-pressed={!tstyle.showSeconds} onClick={() => setState(s => { s.timer.showSeconds = false; })}>{mins(left)}</button>
+      </div>
+      <div className="label" style={{ margin: '14px 0 8px' }}>Font</div>
+      <div className="font-grid">{FONTS.map(f => <button key={f.id} className={'font-tile tf-' + f.id} aria-pressed={tstyle.font === f.id} aria-label={f.name} title={f.name}
+        onClick={() => setState(s => { s.timer.font = f.id; })}>25:00</button>)}</div>
+      <div className="label" style={{ margin: '14px 0 8px' }}>Colour</div>
+      <div className="swatches" role="group" aria-label="Timer colour">{TIMER_COLOURS.map(c => <button key={c.id} className={'swatch tc-sw-' + c.id + (tstyle.colour === c.id ? ' on' : '')} style={c.hex ? { background: c.hex } : undefined}
+        title={c.name} aria-label={c.name} aria-pressed={tstyle.colour === c.id} onClick={() => setState(s => { s.timer.colour = c.id; })} />)}</div>
+    </div>}
+
+    <div className={`timer tf-${tstyle.font} tc-${tstyle.colour}`} aria-live="off" style={(() => { const c = TIMER_COLOURS.find(x => x.id === tstyle.colour); return c?.hex ? { color: c.hex } : undefined; })()}>
+      <span>{tstyle.showSeconds ? fmt(left) : mins(left)}</span>
+    </div>
     <div className="room-actions">
       <button className={'btn ' + (plain && !dark ? 'btn-dark' : 'btn-light')} style={{ minWidth: 150 }} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
       <button className={'btn btn-light' + (plain && !dark ? '' : ' glass')} style={{ minWidth: 150 }} onClick={() => setConfirmEnd(true)}>End session</button>
     </div>
+    {TESTING && <button className="test-finish" onClick={onFinish} title="Testing only: finish the session now">Test · Finish now</button>}
     <div className="waiting glass"><span className="gift"><GiftIcon series={session.series} size={28} /></span><span>Waiting at the finish<b>{SERIES[session.series].box} · {session.minutes} min</b></span></div>
 
     {confirmEnd && <Modal onClose={() => setConfirmEnd(false)} className="prestudy" label="End session early">

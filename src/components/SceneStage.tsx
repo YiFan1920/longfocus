@@ -14,11 +14,12 @@ const LOADERS: Record<string, () => Promise<any>> = {
 const X0 = 500, Y0 = 340, S = 10;
 
 /** A full background scene with Biscuit sitting in it. Fills its parent, cropping to keep the 16:10 picture filled. */
-export function SceneStage({ scene, outfit, anim, onPet, paused = false }: { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean }) {
+export function SceneStage({ scene, outfit, anim, onPet, paused = false, still = false }: { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean; still?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const dog = useRef<any>(null);
   const outfitRef = useRef(outfit); outfitRef.current = outfit;
   const pausedRef = useRef(paused); pausedRef.current = paused;
+  const stillRef = useRef(still); stillRef.current = still;
   const [loaded, setLoaded] = useState<string | null>(null);
   if (!dog.current) dog.current = new Biscuit(anim);
   useEffect(() => { dog.current.play(anim); dog.current.setAuto(anim === 'Idle'); }, [anim]);
@@ -33,12 +34,13 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false }: { sce
       const lctx = low.getContext('2d')!, img = lctx.createImageData(sc.W, sc.H), FR = img.data;
       const fg = document.createElement('canvas'); fg.width = sc.W; fg.height = sc.H; fg.getContext('2d')!.putImageData(new ImageData(sc.FG, sc.W, sc.H), 0, 0);
       const dogC = document.createElement('canvas'); dogC.width = 1440; dogC.height = 900; const dctx = dogC.getContext('2d')!;
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       let last = performance.now(), T = 0;
       setLoaded(scene);
       const frame = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        const move = !still; if (move) T += dt;
+        // "Still scene" (or the device's reduced-motion setting) freezes the room; Biscuit keeps moving.
+        const move = !calm && !stillRef.current; if (move) T += dt;
         sc.renderLow(FR, T, move ? dt : 0, !move); lctx.putImageData(img, 0, 0);
         ctx.imageSmoothingEnabled = false; ctx.drawImage(low, 0, 0, 1440, 900);
         sc.drawBroad(ctx, T);

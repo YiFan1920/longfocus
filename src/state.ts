@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { ITEMS, byId, type SeriesId } from './engine/items';
 
+export type TimerFont = 'pixel' | 'serif' | 'rounded' | 'clean';
 export interface Goal { id: string; text: string; done: boolean }
 export interface Session {
   subject: string;
@@ -17,6 +18,8 @@ export interface State {
   onboarded: boolean;
   roomColour: string;           // colour of the Plain background (a ROOM_COLOURS id)
   studyTipSeen: boolean;        // the "set your scene & goals here" bubble in the study room
+  stillScene: boolean;          // freeze the background scene's animation (Biscuit still moves)
+  timer: { font: TimerFont; colour: string; showSeconds: boolean };
   owned: string[];
   equipped: { fur: string; clothing: string | null; accessory: string | null; background: string };
   goals: Goal[];
@@ -28,13 +31,20 @@ export interface State {
 
 const KEY = 'longfocus:v1';
 const starter = ITEMS.filter(i => i.starter).map(i => i.id);
-const VERSION = 2;
+const unlocks = () => TESTING_UNLOCKS.filter(id => byId(id));
+const VERSION = 3;
+
+// TESTING ONLY: extra items everyone owns until sign-in arrives. Empty this list to turn it off.
+export const TESTING_UNLOCKS = ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat', 'chestnut', 'cream', 'piebald', 'grey-dapple', 'bus-stop', 'twilight'];
+export const TESTING = true;   // shows the 'Finish now' test button in the study room
 const fresh = (): State => ({
   version: VERSION,
   onboarded: false,
   roomColour: 'white',
   studyTipSeen: false,
-  owned: starter,
+  stillScene: false,
+  timer: { font: 'pixel', colour: 'auto', showSeconds: true },
+  owned: [...starter, ...unlocks()],
   equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'plain' },
   goals: [],
   session: null,
@@ -51,7 +61,10 @@ function load(): State {
     const s = { ...fresh(), ...saved, version: saved.version ?? 1 } as State;
     s.owned = Array.from(new Set([...starter, ...s.owned.filter(id => byId(id))]));
     // Saves from before the plain background existed: start them on plain white too.
-    if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; s.version = VERSION; }
+    if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
+    s.owned = Array.from(new Set([...s.owned, ...unlocks()]));
+    s.timer = { ...fresh().timer, ...s.timer };
+    s.version = VERSION;
     return s;
   } catch { return fresh(); }
 }
