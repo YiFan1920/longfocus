@@ -361,7 +361,8 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .glass-timer { position: relative; display: inline-block; vertical-align: top; }
 .glass-body { position: absolute; inset: 0; background: #ffffff1f; -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.12); backdrop-filter: blur(16px) saturate(185%) brightness(1.12); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .glass-timer.on-light .glass-body { background: #ffffffb0; -webkit-backdrop-filter: blur(16px) brightness(1.04); backdrop-filter: blur(16px) brightness(1.04); }
-.glass-timer canvas { position: absolute; inset: 0; }
+.glass-timer img { position: absolute; inset: 0; display: block; }
+.glass-timer { letter-spacing: 0; }
 .tseg { display: flex; border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; background: var(--sunken); }
 .tseg button { flex: 1; border: 0; border-radius: 9px; background: none; padding: 7px; font-weight: 600; font-size: 13px; color: var(--muted); }
 .tseg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }

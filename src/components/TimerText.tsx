@@ -1,12 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import type { TimerFont } from '../state';
 
-export const TIMER_FONTS: Record<TimerFont, { name: string; family: string; weight: number }> = {
-  pixel: { name: 'Pixel', family: "'Jersey 10'", weight: 400 },
-  serif: { name: 'Serif', family: "'Instrument Serif'", weight: 400 },
-  fredoka: { name: 'Fredoka', family: 'Fredoka', weight: 600 },
-  clean: { name: 'Clean', family: 'Inter', weight: 200 },
+// tracking (em) matches the letter-spacing the plain timer uses for each font in styles.css
+export const TIMER_FONTS: Record<TimerFont, { name: string; family: string; weight: number; tracking: number }> = {
+  pixel: { name: 'Pixel', family: "'Jersey 10'", weight: 400, tracking: 0 },
+  serif: { name: 'Serif', family: "'Instrument Serif'", weight: 400, tracking: -0.01 },
+  fredoka: { name: 'Fredoka', family: 'Fredoka', weight: 600, tracking: -0.01 },
+  clean: { name: 'Clean', family: 'Inter', weight: 200, tracking: -0.04 },
 };
+/** Canvas text normally picks up the page's CSS letter-spacing in some browsers; set it explicitly so both glass layers match. */
+function track(x: CanvasRenderingContext2D, px: number) { (x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${px}px`; }
 const IDS = Object.keys(TIMER_FONTS) as TimerFont[];
 
 /** Digit measurements for a font at 100px: digit height, and how far (in em) to shift the text so the digits sit centred in their line. */
@@ -49,23 +52,25 @@ export function useDigitScale() {
  */
 export function GlassTimer({ text, font, size, light }: { text: string; font: TimerFont; size: number; light: boolean }) {
   const f = TIMER_FONTS[font];
-  const hi = useRef<HTMLCanvasElement>(null);
   const [mask, setMask] = useState('');
+  const [shine, setShine] = useState('');
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     const fontStr = `${f.weight} ${size}px ${f.family}, monospace`;
     const dpr = Math.min(2, devicePixelRatio || 1);
+    const ls = f.tracking * size;
     const mc = document.createElement('canvas'), m = mc.getContext('2d')!;
-    m.font = fontStr;
+    m.font = fontStr; track(m, ls);
     const met = m.measureText(text), pad = Math.ceil(size * 0.12);
     const asc = met.actualBoundingBoxAscent, desc = met.actualBoundingBoxDescent;
     const w = Math.ceil(met.width + pad * 2), h = Math.ceil(asc + desc + pad * 2), bx = pad, by = pad + asc;
-    mc.width = w * dpr; mc.height = h * dpr; m.scale(dpr, dpr); m.font = fontStr; m.fillStyle = '#fff'; m.fillText(text, bx, by);
+    mc.width = w * dpr; mc.height = h * dpr; m.scale(dpr, dpr); m.font = fontStr; track(m, ls); m.fillStyle = '#fff'; m.fillText(text, bx, by);
     setMask(mc.toDataURL()); setBox({ w, h });
 
-    const c = hi.current; if (!c) return;
+    // Both layers are drawn on detached canvases, so page CSS (letter-spacing, number styles) can't shift one against the other.
+    const c = document.createElement('canvas');
     c.width = w * dpr; c.height = h * dpr;
-    const g = c.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.font = fontStr; g.lineJoin = 'round';
+    const g = c.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.font = fontStr; track(g, ls); g.lineJoin = 'round';
     // Soft shadow and (on light backgrounds) a faint outline, kept outside the digits only.
     g.save(); g.shadowColor = light ? 'rgba(40,30,20,.22)' : 'rgba(20,10,40,.22)'; g.shadowBlur = size * 0.07; g.shadowOffsetY = size * 0.025;
     g.fillStyle = '#000'; g.fillText(text, bx, by); g.restore();
@@ -80,9 +85,10 @@ export function GlassTimer({ text, font, size, light }: { text: string; font: Ti
     const rim = g.createLinearGradient(0, top, 0, bottom);
     rim.addColorStop(0, 'rgba(255,255,255,.95)'); rim.addColorStop(1, 'rgba(255,255,255,.3)');
     g.lineWidth = Math.max(1, size * 0.009); g.strokeStyle = rim; g.strokeText(text, bx, by);
-  }, [text, font, size, light, f.family, f.weight]);
+    setShine(c.toDataURL());
+  }, [text, font, size, light, f.family, f.weight, f.tracking]);
   return <span className={'glass-timer' + (light ? ' on-light' : '')} style={{ width: box.w, height: box.h }}>
     <span className="glass-body" style={{ WebkitMaskImage: mask ? `url(${mask})` : undefined, maskImage: mask ? `url(${mask})` : undefined }} />
-    <canvas ref={hi} style={{ width: box.w, height: box.h }} />
+    {shine && <img src={shine} alt="" style={{ width: box.w, height: box.h }} />}
   </span>;
 }
