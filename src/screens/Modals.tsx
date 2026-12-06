@@ -27,38 +27,75 @@ const FLOATERS: { id: string; x: number; y: number; r: number; s: number }[] = [
 ];
 const PLUSES: [number, number, string][] = [[-176, -84, '#F6C94F'], [140, -96, '#F6C94F'], [-306, -10, '#7EA3E0'], [198, 30, '#F2A0B4']];
 
+const SLIDES = [
+  { title: 'Study to earn blind boxes', copy: 'Pick how long you want to focus. Finish the session and a blind box is yours.' },
+  { title: 'Open them to dress up Biscuit', copy: 'Every box hides a surprise outfit, accessory, fur colour or scene. Collect the whole series and make Biscuit yours.' },
+];
+
+/** Onboarding carousel: slides move sideways (and follow a swipe), with the active dot stretching into a pill. */
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0);
+  const [drag, setDrag] = useState<number | null>(null);
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const { w, h } = useViewport();
+  const last = SLIDES.length - 1;
+  const go = (n: number) => setI(Math.max(0, Math.min(last, n)));
   const finish = () => { setState(s => { s.onboarded = true; }); onDone(); };
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && finish(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') finish(); if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  });
   const artH = Math.max(200, Math.min(440, h - 430));
   const k = Math.min(artH / 380, (w - 24) / 720);
   const dog = useMemo(() => outfitOf({ fur: 'black-tan', clothing: 'heart-sweater', accessory: 'strawberry-hat', background: 'plain' }), []);
-  return <div className="onb" role="dialog" aria-modal="true" aria-label="How LongFocus works">
+
+  // Swipe: the slides follow the finger, then settle on the nearest page.
+  const down = (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; };
+  const move = (e: React.PointerEvent) => {
+    const s0 = start.current; if (!s0 || s0.id !== e.pointerId) return;
+    const dx = e.clientX - s0.x;
+    if (drag === null && Math.abs(dx) < 8) return;
+    if (drag === null && Math.abs(e.clientY - s0.y) > Math.abs(dx)) { start.current = null; return; }
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const edge = (i === 0 && dx > 0) || (i === last && dx < 0);
+    setDrag(edge ? dx / 3 : dx);
+  };
+  const up = () => {
+    if (drag !== null) { if (drag < -w * 0.15) go(i + 1); else if (drag > w * 0.15) go(i - 1); }
+    start.current = null; setDrag(null);
+  };
+  const track = { transform: `translateX(calc(${-i * 100}% + ${drag ?? 0}px))`, transition: drag === null ? undefined : 'none' };
+
+  return <div className="onb" role="dialog" aria-modal="true" aria-roledescription="carousel" aria-label="How LongFocus works">
     <PixelCorners />
     <header className="onb-top"><span className="brand-ink">LongFocus</span><button className="skip" onClick={finish}>Skip</button></header>
-    <div className="onb-body" key={i}>
-      <div className="onb-art" style={{ height: artH }}>
-        {i === 0 ? <BlindBox height={artH} mode="float" label="A LongFocus blind box" />
-          : <div style={{ width: 720 * k, height: 380 * k, position: 'relative' }}><div className="dressup" style={{ transform: `scale(${k})` }}>
-            <div className="dressup-dog"><BiscuitCanvas outfit={dog} anim="Tail wag" auto={false} scale={8} /></div>
-            {FLOATERS.map((f, n) => <div key={f.id} className="floater" style={{ left: 360 + f.x, top: 190 + f.y, '--r': f.r + 'deg', animationDelay: `-${n * 0.7}s` } as React.CSSProperties}>
-              <ItemArt item={byId(f.id)!} size={f.s} />
-            </div>)}
-            {PLUSES.map(([x, y, c], n) => <span key={n} className="plus" style={{ left: 360 + x, top: 190 + y, color: c, animationDelay: `${n * 0.6}s` }}>+</span>)}
-          </div></div>}
+    <div className="onb-body" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div className="onb-viewport">
+        <div className="onb-track" style={track}>
+          <div className="onb-slide onb-art" style={{ height: artH }} aria-hidden={i !== 0}><BlindBox height={artH} mode="float" label="A LongFocus blind box" /></div>
+          <div className="onb-slide onb-art" style={{ height: artH }} aria-hidden={i !== 1}>
+            <div style={{ width: 720 * k, height: 380 * k, position: 'relative' }}><div className="dressup" style={{ transform: `scale(${k})` }}>
+              <div className="dressup-dog"><BiscuitCanvas outfit={dog} anim="Tail wag" auto={false} scale={8} /></div>
+              {FLOATERS.map((f, n) => <div key={f.id} className="floater" style={{ left: 360 + f.x, top: 190 + f.y, '--r': f.r + 'deg', animationDelay: `-${n * 0.7}s` } as React.CSSProperties}>
+                <ItemArt item={byId(f.id)!} size={f.s} />
+              </div>)}
+              {PLUSES.map(([x, y, c], n) => <span key={n} className="plus" style={{ left: 360 + x, top: 190 + y, color: c, animationDelay: `${n * 0.6}s` }}>+</span>)}
+            </div></div>
+          </div>
+        </div>
       </div>
-      <div className="dots"><i className={i === 0 ? 'on' : ''} /><i className={i === 1 ? 'on' : ''} /></div>
-      {i === 0 ? <>
-        <h1>Study to earn blind boxes</h1>
-        <p>Pick how long you want to focus. Finish the session and a blind box is yours. Longer sessions unlock rarer series.</p>
-        <div className="onb-actions"><button className="btn btn-dark" onClick={() => setI(1)}>Next <Arrow /></button></div>
-      </> : <>
-        <h1>Open them to dress up Biscuit</h1>
-        <p>Every box hides a surprise outfit, accessory, fur colour or scene. Collect the whole series and make Biscuit yours.</p>
-        <div className="onb-actions"><button className="btn btn-light" onClick={() => setI(0)}>Back</button><button className="btn btn-dark" onClick={finish}>Got it <Arrow /></button></div>
-      </>}
+      <div className="dots" role="tablist" aria-label="Pages">
+        {SLIDES.map((sl, n) => <button key={n} role="tab" className={n === i ? 'on' : ''} aria-selected={n === i} aria-label={`Page ${n + 1}: ${sl.title}`} onClick={() => go(n)}><i /></button>)}
+      </div>
+      <div className="onb-viewport">
+        <div className="onb-track" style={track}>
+          {SLIDES.map((sl, n) => <div key={n} className="onb-slide onb-text" aria-hidden={i !== n}><h1>{sl.title}</h1><p>{sl.copy}</p></div>)}
+        </div>
+      </div>
+      <div className="onb-actions">
+        <button className={'btn btn-light onb-back' + (i > 0 ? ' shown' : '')} onClick={() => go(i - 1)} tabIndex={i > 0 ? 0 : -1} aria-hidden={i === 0}>Back</button>
+        <button className="btn btn-dark" onClick={() => i < last ? go(i + 1) : finish()}>{i < last ? 'Next' : 'Got it'} <Arrow /></button>
+      </div>
     </div>
   </div>;
 }

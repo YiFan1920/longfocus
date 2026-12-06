@@ -13,7 +13,10 @@ export interface Session {
 }
 export interface Reward { series: SeriesId; itemId: string | null; minutes: number }
 export interface State {
+  version: number;
   onboarded: boolean;
+  roomColour: string;           // colour of the Plain background (a ROOM_COLOURS id)
+  studyTipSeen: boolean;        // the "set your scene & goals here" bubble in the study room
   owned: string[];
   equipped: { fur: string; clothing: string | null; accessory: string | null; background: string };
   goals: Goal[];
@@ -25,8 +28,12 @@ export interface State {
 
 const KEY = 'longfocus:v1';
 const starter = ITEMS.filter(i => i.starter).map(i => i.id);
+const VERSION = 2;
 const fresh = (): State => ({
+  version: VERSION,
   onboarded: false,
+  roomColour: 'white',
+  studyTipSeen: false,
   owned: starter,
   equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'plain' },
   goals: [],
@@ -40,8 +47,11 @@ function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return fresh();
-    const s = { ...fresh(), ...JSON.parse(raw) } as State;
+    const saved = JSON.parse(raw);
+    const s = { ...fresh(), ...saved, version: saved.version ?? 1 } as State;
     s.owned = Array.from(new Set([...starter, ...s.owned.filter(id => byId(id))]));
+    // Saves from before the plain background existed: start them on plain white too.
+    if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; s.version = VERSION; }
     return s;
   } catch { return fresh(); }
 }
