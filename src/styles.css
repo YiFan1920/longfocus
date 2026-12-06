@@ -403,3 +403,6 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .pixel-cursor canvas { position: absolute; left: 0; top: 0; }
 .pixel-cursor img { position: absolute; left: 0; top: 0; image-rendering: pixelated; will-change: transform; }
 html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !important; }
+/* study room bubbles: slightly see-through, and still */
+.room .pet-tip, .room .study-tip { background: #ffffffcc; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.room .study-tip, .room .study-tip:hover { animation: none; transform: none; transition: none; }
