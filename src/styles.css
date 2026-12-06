@@ -422,3 +422,6 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 .timer-drag:hover { outline: 1px dashed color-mix(in srgb, currentColor 45%, transparent); outline-offset: 6px; }
 .drag-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .drag-note button { border: 0; background: none; padding: 0; color: var(--primary); font-weight: 600; font-size: 12px; }
+/* keep the drag wrapper a centring box (".timer span" would otherwise make it inline-block and baseline-align the glass digits) */
+.timer .timer-drag { display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+.timer .timer-drag > span { line-height: 1; }
