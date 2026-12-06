@@ -1,3 +1,4 @@
+import { THUMBS } from '../scenes/images';
 import { useEffect, useRef } from 'react';
 import { Biscuit, drawStill } from '../engine/biscuit.js';
 import { byId, SERIES, type Item, type SeriesId } from '../engine/items';
@@ -61,7 +62,7 @@ export function ItemArt({ item, size = 80, hidden = false, fill = false }: { ite
     const ox = Math.round((c.width - (x1 - x0 + 1) * s) / 2), oy = Math.round((c.height - (y1 - y0 + 1) * s) / 2);
     for (const [x, y, col] of px) { ctx.fillStyle = hidden ? '#F6C94F' : col; ctx.fillRect(ox + (x - x0) * s, oy + (y - y0) * s, s, s); }
   }, [item, hidden]);
-  if (item.series === 'background') return <img src={`scenes/${item.scene}-thumb.jpg`} alt="" className="bg-thumb" style={{ width: size * 1.6, height: size }} />;
+  if (item.series === 'background') return <img src={THUMBS[item.scene!]} alt="" className="bg-thumb" style={{ width: size * 1.6, height: size }} />;
   return <canvas ref={ref} width={size * 2} height={size} className="pixelated" style={fill ? undefined : { width: size * 1.4, height: size * 0.7 }} />;
 }
 

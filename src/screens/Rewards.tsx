@@ -1,3 +1,4 @@
+import { THUMBS } from '../scenes/images';
 import { useMemo, useState } from 'react';
 import { RARITY, SERIES, byId, oddsOf, rollBox, seriesItems, type SeriesId } from '../engine/items';
 import { getState, setState, useStore } from '../state';
@@ -72,7 +73,7 @@ export function Reveal({ onDone }: { onDone: () => void }) {
       <div className="head"><span><span className="tag">BLIND BOX</span> <span style={{ fontFamily: 'var(--serif)', fontSize: 18, marginLeft: 6 }}>LongFocus</span></span>
         <span className="name">{item.name}<small>{SERIES[item.series].name} series · {r.label} · 1 in {Math.round(100 / odds)}</small></span></div>
       <div className="art">{item.series === 'fur' ? <BiscuitCanvas outfit={outfitOf({ ...eq, fur: item.id })} anim="Tail wag" auto={false} scale={8} floor={false} />
-        : item.series === 'background' ? <img src={`scenes/${item.scene}-thumb.jpg`} alt={item.name} /> : <ItemArt item={item} size={160} fill />}</div>
+        : item.series === 'background' ? <img src={THUMBS[item.scene!]} alt={item.name} /> : <ItemArt item={item} size={160} fill />}</div>
       <div className="fine">© LONGFOCUS · STUDY BUDDY COLLECTION</div>
     </div>
     <p style={{ color: 'var(--muted)', margin: 0 }}>{lucky} The {item.name} is now in your {item.series === 'background' ? 'rooms' : 'wardrobe'}.</p>

@@ -22,7 +22,7 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 | --- | --- |
 | `src/engine/biscuit.js` | Biscuit's layered sprite engine: body, head, ear, eyes, legs and tail are separate parts, so any fur, clothing or accessory moves with him. 9 animations (Idle, Tail wag, Pet, Head tilt, Scratch, Studying, Sit, Stretch & yawn, Sleep). |
 | `src/engine/items.ts` | Every collectable: 9 accessories, 9 clothing items, 10 fur colours and 3 rooms, with rarities, odds and the blind box roll. |
-| `src/scenes/*.js` | The three animated backgrounds (The Grand Library, Window Seat at Twilight, Cherry Blossom Bus Stop). Each draws a 480 x 300 pixel picture scaled 3x, plus lights. Large room pictures live in `public/scenes/`. |
+| `src/scenes/*.js` | The three animated backgrounds (The Grand Library, Window Seat at Twilight, Cherry Blossom Bus Stop). Each draws a 480 x 300 pixel picture scaled 3x, plus lights. Room pictures and thumbnails are embedded in `src/scenes/images.ts`. |
 | `src/components/` | Canvas components: live Biscuit, item art, gift icons, and the full-screen scene stage. |
 | `src/screens/` | Home and onboarding, Customize, Series & odds, Pre-study setup, the Study Room, and the reward flow (You did it, box opening, reveal card). |
 | `src/state.ts` | The saved state: owned items, what Biscuit is wearing, goals, the running session and any unopened box. |
@@ -34,9 +34,9 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 - Biscuit always sits on the shared seat line: drawn at 10 screen pixels per sprite pixel from (500, 340) on the 1440 x 900 stage, so every background must put its seat there.
 
 ### Adding a background
-1. Make the scene module in `src/scenes/` exporting `create()` (see the existing three), and put any pre-rendered room picture in `public/scenes/`.
+1. Make the scene module in `src/scenes/` exporting `create()` (see the existing three), and add any pre-rendered room picture to `src/scenes/images.ts`.
 2. Add a loader in `src/components/SceneStage.tsx` and an item in `src/engine/items.ts` (series `background`).
-3. Add a `*-thumb.jpg` in `public/scenes/` for the pickers.
+3. Add a thumbnail for the pickers to `THUMBS` in `src/scenes/images.ts`.
 
 ## Deploying
 Pushing to `main` builds the site and publishes it with GitHub Pages (see `.github/workflows/deploy.yml`). In the repo's Settings → Pages, set the source to **GitHub Actions** once.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Biscuit } from '../engine/biscuit.js';
 import type { Outfit } from './pixel';
+import { ROOMS } from '../scenes/images';
 
 // Scenes are large, so each loads only when it's first shown.
 const LOADERS: Record<string, () => Promise<any>> = {
@@ -8,7 +9,6 @@ const LOADERS: Record<string, () => Promise<any>> = {
   tatami: () => import('../scenes/tatami.js'),
   busstop: () => import('../scenes/busstop.js'),
 };
-const BASE = import.meta.env.BASE_URL;
 
 // Biscuit sits on the shared seat line: drawn at 10 screen pixels per dog pixel, origin (500, 340), on a 1440 x 900 stage.
 const X0 = 500, Y0 = 340, S = 10;
@@ -27,7 +27,7 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false }: { sce
     let alive = true, raf = 0;
     LOADERS[scene]().then(mod => {
       if (!alive) return;
-      const sc = mod.create({ roomUrl: `${BASE}scenes/${scene}-room.png` });
+      const sc = mod.create({ roomUrl: ROOMS[scene] });
       const c = ref.current!, ctx = c.getContext('2d')!;
       const low = document.createElement('canvas'); low.width = sc.W; low.height = sc.H;
       const lctx = low.getContext('2d')!, img = lctx.createImageData(sc.W, sc.H), FR = img.data;

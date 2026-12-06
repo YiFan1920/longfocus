@@ -1,3 +1,4 @@
+import { THUMBS } from '../scenes/images';
 import { useEffect, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
 import { getState, remainingMs, setState, useStore } from '../state';
@@ -55,7 +56,7 @@ export function StudyRoom({ onFinish, onQuit, onSeries }: { onFinish: () => void
     {panel === 'bg' && <div className="popover">
       <div className="eyebrow">Study room</div><h3>Background</h3>
       <div className="bg-grid">{bgs.map(b => <button key={b.id} className={'bg-tile' + (eq.background === b.id ? ' on' : '')} onClick={() => setState(s => { s.equipped.background = b.id; })} aria-pressed={eq.background === b.id}>
-        <img src={`scenes/${b.scene}-thumb.jpg`} alt="" /><span>{b.name}</span></button>)}</div>
+        <img src={THUMBS[b.scene!]} alt="" /><span>{b.name}</span></button>)}</div>
       {bgs.length < seriesItems('background').length && <p style={{ fontSize: 12, color: 'var(--muted)', margin: '10px 0 6px' }}>More rooms come from the 120-minute Background Blind Box.</p>}
       <button className="series-btn" onClick={() => onSeries('background')}>Series & odds</button>
     </div>}
