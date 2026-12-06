@@ -114,7 +114,10 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <button className={'btn ' + (plain && !dark ? 'btn-dark' : 'btn-light')} style={{ minWidth: 150 }} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
       <button className={'btn btn-light' + (plain && !dark ? '' : ' glass')} style={{ minWidth: 150 }} onClick={() => setConfirmEnd(true)}>End session</button>
     </div>
-    {TESTING && <button className="test-finish" onClick={onFinish} title="Testing only: finish the session now">Test · Finish now</button>}
+    {TESTING && <div className="test-tools">
+      {(tipSeen || petSeen) && <button onClick={() => setState(s => { s.studyTipSeen = false; s.petTipSeen = false; })} title="Testing only: show the first-visit bubbles again">Test · Show tips again</button>}
+      <button onClick={onFinish} title="Testing only: finish the session now">Test · Finish now</button>
+    </div>}
     <div className="waiting glass"><span className="gift"><GiftIcon series={session.series} size={28} /></span><span>Waiting at the finish<b>{SERIES[session.series].box} · {session.minutes} min</b></span></div>
 
     {confirmEnd && <Modal onClose={() => setConfirmEnd(false)} className="prestudy" label="End session early">
