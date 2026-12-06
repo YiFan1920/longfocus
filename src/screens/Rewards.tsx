@@ -50,8 +50,8 @@ export function BoxOpening({ onRevealed }: { onRevealed: () => void }) {
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, calm ? ms / 3 : ms));
     setPhase('shake');
     at(950, () => setPhase('open'));
-    at(1750, () => setFlash(true));
-    at(2150, onRevealed);
+    at(2350, () => setFlash(true));
+    at(2750, onRevealed);
   };
   const boxH = Math.max(280, Math.min(660, h - 250, (w - 20) * 660 / 560));
   return <div className="celebrate opening-screen">

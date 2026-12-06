@@ -45,7 +45,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
 
   return <div className={'room' + (plain ? (dark ? ' light dark' : ' light') : '')} style={plain ? { background: colour.hex } : undefined}>
     <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} glow={dark}
-      hint={petSeen ? undefined : 'click to pet me'} onPet={() => { if (!petSeen) setState(s => { s.petTipSeen = true; }); }} />
+      hint={petSeen ? undefined : 'click me to pet'} onPet={() => { if (!petSeen) setState(s => { s.petTipSeen = true; }); }} />
     <div className="topbar">
       <div style={{ display: 'flex', alignItems: 'center' }}>
         <span className="brand">LongFocus</span>

@@ -42,8 +42,13 @@ export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind 
         <div className="bbox-cube">
           <img className="bbox-face bbox-front" src={front} alt="" draggable={false} />
           <img className="bbox-face bbox-side" src={side} alt="" draggable={false} />
-          <div className="bbox-face bbox-light" />
-          <img className="bbox-face bbox-top" src={top} alt="" draggable={false} />
+          {/* The top: two flaps joined by the "LIFT HERE" tear strip. Tearing the strip lets the flaps swing open. */}
+          <div className="bbox-face bbox-topplane">
+            <div className="bbox-light" />
+            <div className="bbox-flap flap-back"><i style={{ backgroundImage: `url(${top})` }} /><b /></div>
+            <div className="bbox-flap flap-front"><i style={{ backgroundImage: `url(${top})` }} /><b /></div>
+            <div className="bbox-strip"><i style={{ backgroundImage: `url(${top})` }} /><b /></div>
+          </div>
         </div>
       </div>
     </div>

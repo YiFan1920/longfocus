@@ -152,6 +152,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 .done-card { background: #fff; border-radius: 28px; padding: 32px; width: min(420px, 100%); text-align: center; box-shadow: 0 30px 80px -40px #0005; position: relative; z-index: 2; }
 .done-card h1 { font-size: 56px; }
 .halo { width: 140px; height: 140px; border-radius: 50%; background: #F2ECE2; display: grid; place-items: center; margin: 18px auto; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .confetti i { position: absolute; width: 10px; height: 10px; animation: fall linear infinite; }
 @keyframes fall { from { transform: translateY(-10vh) } to { transform: translateY(110vh) } }
 /* corner pixels (Figma) */
@@ -170,8 +171,19 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .bbox-face { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
 .bbox-front { left: 0; top: 0; width: 300px; height: 380px; transform: translateZ(85px); }
 .bbox-side { left: 215px; top: 0; width: 170px; height: 380px; transform: rotateY(90deg); filter: brightness(.97); }
-.bbox-top, .bbox-light { left: 0; top: -85px; width: 300px; height: 170px; transform: rotateX(90deg); }
-.bbox-light { background: radial-gradient(ellipse at 50% 50%, #fff 0 30%, #FFF4CC 55%, #FFE39A 100%); opacity: 0; box-shadow: 0 0 60px 20px #FFF3C8; transition: opacity .25s; }
+/* top of the box: back flap (0-62), tear strip (62-108), front flap (108-170), in the top face's own 300 x 170 coordinates */
+.bbox-topplane { left: 0; top: -85px; width: 300px; height: 170px; transform: rotateX(90deg); transform-style: preserve-3d; }
+.bbox-light { position: absolute; inset: 0; transform: translateZ(-3px); background: radial-gradient(ellipse at 50% 50%, #fff 0 30%, #FFF4CC 55%, #FFE39A 100%); opacity: 0; box-shadow: 0 0 60px 20px #FFF3C8; transition: opacity .3s .35s; }
+.bbox-flap, .bbox-strip { position: absolute; left: 0; width: 300px; transform-style: preserve-3d; }
+.bbox-flap i, .bbox-strip i, .bbox-flap b, .bbox-strip b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.bbox-flap i, .bbox-strip i { background-size: 300px 170px; background-repeat: no-repeat; }
+.bbox-flap b, .bbox-strip b { background: #F3EEE6; transform: rotateX(180deg); }
+.flap-back { top: 0; height: 62px; transform-origin: 50% 0; }
+.flap-back i { background-position: 0 0; }
+.flap-front { top: 108px; height: 62px; transform-origin: 50% 100%; }
+.flap-front i { background-position: 0 -108px; }
+.bbox-strip { top: 62px; height: 46px; transform-origin: 0 50%; }
+.bbox-strip i { background-position: 0 -62px; }
 .bbox-shadow { position: absolute; left: 62px; top: 492px; width: 436px; height: 74px; border-radius: 50%; background: radial-gradient(closest-side, #6E625540, #6E625500); filter: blur(4px); }
 .bbox-beams { position: absolute; left: 280px; top: 180px; width: 0; height: 0; }
 .bbox-beams::before { content: ''; position: absolute; left: -520px; top: -520px; width: 1040px; height: 1040px; border-radius: 50%;
@@ -194,17 +206,20 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 @keyframes wiggle { 0%, 58%, 100% { transform: none } 63% { transform: translateY(-10px) rotateZ(-4deg) } 68% { transform: translateY(-10px) rotateZ(4deg) } 73% { transform: translateY(-6px) rotateZ(-3deg) } 78% { transform: translateY(-2px) rotateZ(2deg) } 84% { transform: none } }
 
 .bbox-shake .bbox-motion { animation: bshake .13s linear infinite alternate; }
-.bbox-shake .bbox-light { opacity: .0; }
 .bbox-shake .bbox-burst i { animation-duration: .4s; }
 @keyframes bshake { from { transform: translate(-6px, -4px) rotateZ(-5deg) scale(1.03) } to { transform: translate(6px, -8px) rotateZ(5deg) scale(1.05) } }
 
 .bbox-open .bbox-motion { animation: bsquash .6s cubic-bezier(.3, 1.6, .5, 1) forwards; }
-.bbox-open .bbox-top { animation: lidoff .75s cubic-bezier(.2, .7, .4, 1) forwards; }
+.bbox-open .bbox-strip { animation: tear .65s cubic-bezier(.3, .6, .4, 1) forwards; }
+.bbox-open .flap-back { animation: flapback .75s cubic-bezier(.25, 1.35, .5, 1) .32s forwards; }
+.bbox-open .flap-front { animation: flapfront .75s cubic-bezier(.25, 1.35, .5, 1) .38s forwards; }
 .bbox-open .bbox-light { opacity: 1; }
-.bbox-open .bbox-beams::before { animation: beams 1.2s ease-out forwards; }
+.bbox-open .bbox-beams::before { animation: beams 1.2s ease-out .5s forwards; }
 .bbox-open .bbox-burst i { transform: translate(calc(var(--x) * 2.4), calc(var(--y) * 2.4)); opacity: 0; animation: none; }
 @keyframes bsquash { 0% { transform: scale(1.05, .9) } 40% { transform: scale(.97, 1.06) translateY(-6px) } 100% { transform: none } }
-@keyframes lidoff { 0% { transform: rotateX(90deg); opacity: 1 } 25% { transform: translate3d(0, -40px, 0) rotateX(100deg); opacity: 1 } 100% { transform: translate3d(90px, -420px, 120px) rotateX(160deg) rotateZ(35deg); opacity: 0 } }
+@keyframes tear { 0% { transform: none } 30% { transform: translateZ(14px) rotateY(-28deg) } 100% { transform: translate3d(330px, -30px, 170px) rotateY(-70deg) rotateZ(18deg); opacity: 0 } }
+@keyframes flapback { to { transform: rotateX(118deg) } }
+@keyframes flapfront { to { transform: rotateX(-122deg) } }
 @keyframes beams { 0% { opacity: 0; transform: scale(.1) rotate(0) } 35% { opacity: 1 } 100% { opacity: .9; transform: scale(1) rotate(30deg) } }
 
 /* opening screen (Figma 07) */
@@ -373,4 +388,4 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 
 /* Biscuit's "click to pet me" bubble, placed from his head in stage coordinates */
 .room .pet-tip { position: absolute; z-index: 4; animation: none; transform-origin: 0 100%; font-size: clamp(15px, 1.4vw, 20px); }
-.room .pet-tip:hover { transform: translateY(-100%) rotate(-3deg) !important; }
+.room .pet-tip, .room .pet-tip:hover { transition: none; }
