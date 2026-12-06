@@ -42,3 +42,8 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 
 ## Deploying
 Pushing to `main` builds the site and publishes it with GitHub Pages (see `.github/workflows/deploy.yml`). In the repo's Settings → Pages, set the source to **GitHub Actions** once.
+
+## To do when sign-in is added
+
+- **Welcome gift:** give every new user a free blind box so they can open their first one straight away.
+- Remove the testing extras in `src/state.ts`: set `TESTING` to false and empty `TESTING_UNLOCKS`.

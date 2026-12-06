@@ -36,6 +36,7 @@ const unlocks = () => TESTING_UNLOCKS.filter(id => byId(id));
 const VERSION = 3;
 
 // TESTING ONLY: extra items everyone owns until sign-in arrives. Empty this list to turn it off.
+// When sign-in lands: give new users a welcome gift (one free blind box) instead. See README 'To do when sign-in is added'.
 export const TESTING_UNLOCKS = ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat', 'chestnut', 'cream', 'piebald', 'grey-dapple', 'bus-stop', 'twilight'];
 export const TESTING = true;   // shows the 'Finish now' test button in the study room
 const fresh = (): State => ({

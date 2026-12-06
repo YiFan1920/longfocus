@@ -389,3 +389,9 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 /* Biscuit's "click to pet me" bubble, placed from his head in stage coordinates */
 .room .pet-tip { position: absolute; z-index: 4; animation: none; transform-origin: 0 100%; font-size: clamp(15px, 1.4vw, 20px); }
 .room .pet-tip, .room .pet-tip:hover { transition: none; }
+
+/* pixel cursor on the home page (2x images for sharp screens) */
+.home, .home * { cursor: url('./assets/cursor/arrow.png') 0 0, auto; cursor: -webkit-image-set(url('./assets/cursor/arrow.png') 1x, url('./assets/cursor/arrow@2x.png') 2x) 0 0, auto; cursor: image-set(url('./assets/cursor/arrow.png') 1x, url('./assets/cursor/arrow@2x.png') 2x) 0 0, auto; }
+.home button, .home a, .home canvas, .home [role="button"] { cursor: url('./assets/cursor/hand.png') 10 0, pointer; cursor: -webkit-image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; cursor: image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; }
+/* pop-ups always use the normal ink colour, whatever colour the room behind them is */
+.modal { color: var(--ink); }
