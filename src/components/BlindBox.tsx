@@ -1,0 +1,56 @@
+import { useEffect, useMemo, useState } from 'react';
+import front from '../assets/box/front.webp';
+import side from '../assets/box/side.webp';
+import top from '../assets/box/top.webp';
+
+export const BOX_FRONT = front;
+
+/** Window size, kept up to date, for fitting the big illustrations on small screens. */
+export function useViewport() {
+  const [v, setV] = useState(() => ({ w: innerWidth, h: innerHeight }));
+  useEffect(() => { const f = () => setV({ w: innerWidth, h: innerHeight }); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  return v;
+}
+
+/** The ring of little blue pixels around the box (Figma "Pixel burst"). Centre and radius are in box-frame units. */
+function PixelBurst() {
+  const bits = useMemo(() => Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2 + (i % 2) * 0.09, r = 236 + ((i * 37) % 5) * 9;
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r * 1.02, d: ((i * 7) % 13) / 13 * 2.4, s: i % 5 === 0 ? 10 : 8 };
+  }), []);
+  return <div className="bbox-burst" aria-hidden="true">
+    {bits.map((b, i) => <i key={i} style={{ '--x': b.x + 'px', '--y': b.y + 'px', animationDelay: `-${b.d}s`, width: b.s, height: b.s } as React.CSSProperties} />)}
+  </div>;
+}
+
+export type BoxMode = 'float' | 'idle' | 'shake' | 'open';
+
+/**
+ * The LongFocus blind box from Figma ("Blind Box Package"), rebuilt in 3D from its three exported faces.
+ * Drawn in the Figma frame's own 560 x 660 units, then scaled to `height`.
+ *  float: gentle hover (onboarding) · idle: waits with a little wiggle · shake: about to burst · open: the lid flies off.
+ */
+export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind box' }:
+  { height: number; mode: BoxMode; burst?: boolean; onClick?: () => void; label?: string }) {
+  const k = height / 660;
+  const inner = <div className="bbox-frame" style={{ transform: `scale(${k})` }}>
+    {burst && <PixelBurst />}
+    <div className="bbox-shadow" />
+    <div className="bbox-beams" />
+    <div className="bbox-scene">
+      <div className="bbox-motion">
+        <div className="bbox-cube">
+          <img className="bbox-face bbox-front" src={front} alt="" draggable={false} />
+          <img className="bbox-face bbox-side" src={side} alt="" draggable={false} />
+          <div className="bbox-face bbox-light" />
+          <img className="bbox-face bbox-top" src={top} alt="" draggable={false} />
+        </div>
+      </div>
+    </div>
+  </div>;
+  const cls = 'bbox bbox-' + mode;
+  const size = { width: 560 * k, height: 660 * k };
+  return onClick
+    ? <button className={cls} style={size} onClick={onClick} aria-label={label} disabled={mode === 'shake' || mode === 'open'}>{inner}</button>
+    : <div className={cls} style={size} role="img" aria-label={label}>{inner}</div>;
+}

@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
 import { getState, remainingMs, setState, useStore } from '../state';
 import { SceneStage } from '../components/SceneStage';
-import { GiftIcon, outfitOf } from '../components/pixel';
+import { BiscuitCanvas, GiftIcon, outfitOf } from '../components/pixel';
 import { Modal } from './Modals';
 
 const fmt = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
 
-export function StudyRoom({ onFinish, onQuit, onSeries }: { onFinish: () => void; onQuit: () => void; onSeries: (s: SeriesId) => void }) {
+export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: () => void }) {
   const session = useStore(s => s.session)!, eq = useStore(s => s.equipped), goals = useStore(s => s.goals), owned = useStore(s => s.owned);
   const [now, setNow] = useState(Date.now());
   const [panel, setPanel] = useState<null | 'goals' | 'bg'>(null);
@@ -26,10 +26,13 @@ export function StudyRoom({ onFinish, onQuit, onSeries }: { onFinish: () => void
   });
   const bgs = seriesItems('background').filter(i => owned.includes(i.id));
   const done = goals.filter(g => g.done).length;
-  const scene = seriesItems('background').find(i => i.id === eq.background)?.scene ?? 'library';
+  const scene = seriesItems('background').find(i => i.id === eq.background)?.scene ?? 'plain';
+  const plain = scene === 'plain';
+  const anim = paused ? 'Sit (puppy eyes)' : 'Studying';
 
-  return <div className="room">
-    <SceneStage scene={scene} outfit={outfitOf(eq)} anim={paused ? 'Sit (puppy eyes)' : 'Studying'} />
+  return <div className={'room' + (plain ? ' light' : '')}>
+    {plain ? <div className="plain-dog"><BiscuitCanvas outfit={outfitOf(eq)} anim={anim} auto={false} scale={11} /></div>
+      : <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} />}
     <div className="topbar">
       <div style={{ display: 'flex', alignItems: 'center' }}>
         <span className="brand">LongFocus</span>
@@ -54,17 +57,19 @@ export function StudyRoom({ onFinish, onQuit, onSeries }: { onFinish: () => void
     </div>}
 
     {panel === 'bg' && <div className="popover">
-      <div className="eyebrow">Study room</div><h3>Background</h3>
+      <div className="pop-head"><div><div className="eyebrow">Study background</div><h3>Change your scene</h3></div>
+        <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button></div>
+      <div className="label" style={{ margin: '12px 0 0' }}>Your scenes <small>{bgs.length}</small></div>
       <div className="bg-grid">{bgs.map(b => <button key={b.id} className={'bg-tile' + (eq.background === b.id ? ' on' : '')} onClick={() => setState(s => { s.equipped.background = b.id; })} aria-pressed={eq.background === b.id}>
-        <img src={THUMBS[b.scene!]} alt="" /><span>{b.name}</span></button>)}</div>
-      {bgs.length < seriesItems('background').length && <p style={{ fontSize: 12, color: 'var(--muted)', margin: '10px 0 6px' }}>More rooms come from the 120-minute Background Blind Box.</p>}
-      <button className="series-btn" onClick={() => onSeries('background')}>Series & odds</button>
+        {eq.background === b.id && <span className="tick">✓</span>}
+        {THUMBS[b.scene!] ? <img src={THUMBS[b.scene!]} alt="" /> : <span className="plain-thumb" />}<span>{b.name}<small>{eq.background === b.id ? 'In use' : 'Tap to use'}</small></span></button>)}</div>
+      {bgs.length < seriesItems('background').length && <div className="bg-note"><GiftIcon series="background" size={20} />More scenes come from 120-min blind boxes. Finish a long study session to earn one.</div>}
     </div>}
 
     <div className="timer" aria-live="off">{fmt(left)}</div>
     <div className="room-actions">
-      <button className="btn btn-light" style={{ minWidth: 150 }} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
-      <button className="btn btn-light glass" style={{ minWidth: 150, color: '#FFF6E6' }} onClick={() => setConfirmEnd(true)}>End session</button>
+      <button className={'btn ' + (plain ? 'btn-dark' : 'btn-light')} style={{ minWidth: 150 }} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
+      <button className={'btn btn-light' + (plain ? '' : ' glass')} style={{ minWidth: 150 }} onClick={() => setConfirmEnd(true)}>End session</button>
     </div>
     <div className="waiting glass"><span className="gift"><GiftIcon series={session.series} size={28} /></span><span>Waiting at the finish<b>{SERIES[session.series].box} · {session.minutes} min</b></span></div>
 

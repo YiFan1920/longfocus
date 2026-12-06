@@ -28,7 +28,7 @@ const starter = ITEMS.filter(i => i.starter).map(i => i.id);
 const fresh = (): State => ({
   onboarded: false,
   owned: starter,
-  equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'library' },
+  equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'plain' },
   goals: [],
   session: null,
   pending: null,

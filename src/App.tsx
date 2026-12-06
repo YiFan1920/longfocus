@@ -17,7 +17,7 @@ export default function App() {
   const openOdds = (s: SeriesId) => setSheet(prev => ({ odds: s, back: prev && typeof prev === 'object' ? prev.back : prev }));
 
   let body: React.ReactNode;
-  if (screen === 'study' && getState().session) body = <StudyRoom onFinish={finish} onQuit={() => setScreen('home')} onSeries={openOdds} />;
+  if (screen === 'study' && getState().session) body = <StudyRoom onFinish={finish} onQuit={() => setScreen('home')} />;
   else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (useStoreReset(), setScreen('home'))} />;
   else if (screen === 'opening' && pending) body = <BoxOpening onRevealed={() => setScreen('reveal')} />;
   else if (screen === 'reveal' && pending) body = <Reveal onDone={() => setScreen('home')} />;
@@ -39,7 +39,7 @@ export default function App() {
   return <>
     {body}
     {sheet === 'onboarding' && <Onboarding onDone={() => setSheet(null)} />}
-    {sheet === 'customize' && <Customize onClose={() => setSheet(null)} onSeries={openOdds} />}
+    {sheet === 'customize' && <Customize onClose={() => setSheet(null)} />}
     {sheet === 'prestudy' && <PreStudy onClose={() => setSheet(null)} onSeries={openOdds} onStart={(subj, min, series) => { startSession(subj, min, series); setSheet(null); setScreen('study'); }} />}
     {sheet && typeof sheet === 'object' && <OddsModal initial={sheet.odds} onClose={() => setSheet(sheet.back)} />}
   </>;

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ITEMS, RARITY, SERIES, byId, oddsOf, seriesItems, type Item, type SeriesId } from '../engine/items';
 import { setState, useStore } from '../state';
 import { BiscuitCanvas, FurSwatch, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
+import { BlindBox, useViewport } from '../components/BlindBox';
+import { PixelCorners } from '../components/PixelCorners';
 
 export function Modal({ onClose, children, className, label }: { onClose: () => void; children: React.ReactNode; className?: string; label: string }) {
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
@@ -12,32 +14,50 @@ export function Modal({ onClose, children, className, label }: { onClose: () => 
 const Close = ({ onClick }: { onClick: () => void }) => <button className="icon-btn" onClick={onClick} aria-label="Close">×</button>;
 const SERIES_IDS: SeriesId[] = ['accessory', 'clothing', 'fur', 'background'];
 
-/* ---------- Onboarding: two short slides ---------- */
+/* ---------- Onboarding: two full-screen pages (Figma 01a, 01b) ---------- */
+const FLOATERS: { id: string; x: number; y: number; r: number; s: number }[] = [
+  { id: 'wizard-hat', x: 20, y: -132, r: -8, s: 62 }, { id: 'christmas-hat', x: -238, y: -72, r: 28, s: 60 },
+  { id: 'red-bow', x: -282, y: 36, r: -14, s: 56 }, { id: 'round-glasses', x: 250, y: -76, r: -12, s: 58 },
+  { id: 'green-stripe', x: 268, y: 92, r: 9, s: 70 }, { id: 'hot-dog', x: -136, y: 160, r: -4, s: 76 },
+];
+const PLUSES: [number, number, string][] = [[-176, -84, '#F6C94F'], [140, -96, '#F6C94F'], [-306, -10, '#7EA3E0'], [198, 30, '#F2A0B4']];
+
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0);
-  const eq = useStore(s => s.equipped);
-  const showcase = useMemo(() => ['christmas-hat', 'wizard-hat', 'round-glasses', 'bee-costume', 'golden-crown', 'heart-sweater'].map(id => byId(id)!), []);
+  const { w, h } = useViewport();
   const finish = () => { setState(s => { s.onboarded = true; }); onDone(); };
-  return <Modal onClose={finish} className="onboard" label="How LongFocus works">
-    {i === 0 ? <>
-      <h2>Study to earn</h2>
-      <p>Pick how long you'll focus. Finish the session and you earn a blind box with a surprise inside.</p>
-      <div className="gifts">{SERIES_IDS.map(s => <div key={s}><GiftIcon series={s} size={56} /><span style={{ color: SERIES[s].deep }}>{SERIES[s].minutes} min</span><small style={{ color: 'var(--muted)', fontWeight: 400 }}>{SERIES[s].name}</small></div>)}</div>
-    </> : <>
-      <h2>Dress up Biscuit</h2>
-      <p>Everything you unbox goes into Biscuit's wardrobe: hats, sweaters, fur colours and new rooms to study in.</p>
-      <div className="orbit">
-        <BiscuitCanvas outfit={outfitOf(eq)} scale={7} floor={false} className="dog" />
-        {showcase.map((it, k) => {
-          const a = (k / showcase.length) * Math.PI * 2 - Math.PI / 2, r = 46;
-          return <div key={it.id} className="it" style={{ left: `calc(50% + ${Math.cos(a) * r}% - 34px)`, top: `calc(50% + ${Math.sin(a) * 40}% - 20px)`, transform: `rotate(${(k % 2 ? 1 : -1) * 8}deg)` }}><ItemArt item={it} size={44} /></div>;
-        })}
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && finish(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  const artH = Math.max(200, Math.min(440, h - 430));
+  const k = Math.min(artH / 380, (w - 24) / 720);
+  const dog = useMemo(() => outfitOf({ fur: 'black-tan', clothing: 'heart-sweater', accessory: 'strawberry-hat', background: 'plain' }), []);
+  return <div className="onb" role="dialog" aria-modal="true" aria-label="How LongFocus works">
+    <PixelCorners />
+    <header className="onb-top"><span className="brand-ink">LongFocus</span><button className="skip" onClick={finish}>Skip</button></header>
+    <div className="onb-body" key={i}>
+      <div className="onb-art" style={{ height: artH }}>
+        {i === 0 ? <BlindBox height={artH} mode="float" label="A LongFocus blind box" />
+          : <div style={{ width: 720 * k, height: 380 * k, position: 'relative' }}><div className="dressup" style={{ transform: `scale(${k})` }}>
+            <div className="dressup-dog"><BiscuitCanvas outfit={dog} anim="Tail wag" auto={false} scale={8} /></div>
+            {FLOATERS.map((f, n) => <div key={f.id} className="floater" style={{ left: 360 + f.x, top: 190 + f.y, '--r': f.r + 'deg', animationDelay: `-${n * 0.7}s` } as React.CSSProperties}>
+              <ItemArt item={byId(f.id)!} size={f.s} />
+            </div>)}
+            {PLUSES.map(([x, y, c], n) => <span key={n} className="plus" style={{ left: 360 + x, top: 190 + y, color: c, animationDelay: `${n * 0.6}s` }}>+</span>)}
+          </div></div>}
       </div>
-    </>}
-    <div className="dots"><i className={i === 0 ? 'on' : ''} /><i className={i === 1 ? 'on' : ''} /></div>
-    <button className="btn btn-dark btn-wide" onClick={() => i === 0 ? setI(1) : finish()}>{i === 0 ? 'Next' : "Let's go"} →</button>
-  </Modal>;
+      <div className="dots"><i className={i === 0 ? 'on' : ''} /><i className={i === 1 ? 'on' : ''} /></div>
+      {i === 0 ? <>
+        <h1>Study to earn blind boxes</h1>
+        <p>Pick how long you want to focus. Finish the session and a blind box is yours. Longer sessions unlock rarer series.</p>
+        <div className="onb-actions"><button className="btn btn-dark" onClick={() => setI(1)}>Next <Arrow /></button></div>
+      </> : <>
+        <h1>Open them to dress up Biscuit</h1>
+        <p>Every box hides a surprise outfit, accessory, fur colour or scene. Collect the whole series and make Biscuit yours.</p>
+        <div className="onb-actions"><button className="btn btn-light" onClick={() => setI(0)}>Back</button><button className="btn btn-dark" onClick={finish}>Got it <Arrow /></button></div>
+      </>}
+    </div>
+  </div>;
 }
+const Arrow = () => <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M0 4.5h7V0l7 6-7 6V7.5H0z" fill="currentColor" /></svg>;
 
 /* ---------- Series & odds ---------- */
 export function OddsModal({ initial, onClose }: { initial: SeriesId; onClose: () => void }) {
@@ -72,7 +92,7 @@ function OddCard({ item, owned }: { item: Item; owned: boolean }) {
 }
 
 /* ---------- Customize ---------- */
-export function Customize({ onClose, onSeries }: { onClose: () => void; onSeries: (s: SeriesId) => void }) {
+export function Customize({ onClose }: { onClose: () => void }) {
   const eq = useStore(s => s.equipped), owned = useStore(s => s.owned);
   const [tab, setTab] = useState<'clothing' | 'accessory'>('clothing');
   const furs = seriesItems('fur').filter(i => owned.includes(i.id));
@@ -89,13 +109,13 @@ export function Customize({ onClose, onSeries }: { onClose: () => void; onSeries
     </div>
     <div className="controls">
       <div className="modal-head"><h2>Customize</h2><Close onClick={onClose} /></div>
-      <div className="label">Fur colour <small>{furs.length} of {total('fur')}</small><button className="series-btn" onClick={() => onSeries('fur')}>Series & odds</button></div>
+      <div className="label">Fur colour <small>{furs.length} of {total('fur')}</small></div>
       <div className="furs">{furs.map(f => <button key={f.id} className={'fur' + (eq.fur === f.id ? ' on' : '')} onClick={() => setState(s => { s.equipped.fur = f.id; })} aria-pressed={eq.fur === f.id}>
         <span className="ring"><FurSwatch item={f} size={34} /></span>{f.name}</button>)}</div>
       <div className="seg" role="tablist">
         {(['clothing', 'accessory'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'clothing' ? 'Clothing' : 'Accessories'} {seriesItems(t).filter(i => owned.includes(i.id)).length}</button>)}
       </div>
-      <div className="label">{tab === 'clothing' ? 'Clothing' : 'Accessories'} <small>{list.length} of {total(tab)}</small><button className="series-btn" onClick={() => onSeries(tab)}>Series & odds</button></div>
+      <div className="label">{tab === 'clothing' ? 'Clothing' : 'Accessories'} <small>{list.length} of {total(tab)}</small></div>
       {list.length ? <div className="grid">{list.map(it => {
         const on = eq[it.series as 'clothing' | 'accessory'] === it.id;
         return <button key={it.id} className={'tile' + (on ? ' on' : '')} onClick={() => toggle(it)} aria-pressed={on}>{on && <span className="tick">✓</span>}<ItemArt item={it} size={52} />{it.name}</button>;

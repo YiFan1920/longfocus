@@ -1,8 +1,10 @@
-import { THUMBS } from '../scenes/images';
-import { useMemo, useState } from 'react';
-import { RARITY, SERIES, byId, oddsOf, rollBox, seriesItems, type SeriesId } from '../engine/items';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SERIES, byId, rollBox, seriesItems, type SeriesId } from '../engine/items';
 import { getState, setState, useStore } from '../state';
-import { BiscuitCanvas, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
+import { GiftIcon, outfitOf } from '../components/pixel';
+import { BlindBox, useViewport, type BoxMode } from '../components/BlindBox';
+import { RewardCard } from '../components/RewardCard';
+import { PixelCorners } from '../components/PixelCorners';
 
 const CONF = ['#F2A0B4', '#F6C94F', '#7CC08F', '#7EA3E0'];
 function Confetti() {
@@ -36,28 +38,41 @@ export function SessionComplete({ onOpen }: { onOpen: () => void }) {
 }
 
 export function BoxOpening({ onRevealed }: { onRevealed: () => void }) {
-  const p = useStore(s => s.pending)!, eq = useStore(s => s.equipped);
-  const [phase, setPhase] = useState<'idle' | 'shake' | 'burst'>('idle');
-  const open = () => { if (phase !== 'idle') return; setPhase('shake'); setTimeout(() => setPhase('burst'), 1100); setTimeout(onRevealed, 1700); };
-  return <div className="celebrate"><div className="opening">
-    <h1>Opening your {SERIES[p.series].box}…</h1>
-    <p style={{ color: 'var(--muted)' }}>Biscuit is so excited he can't sit still.</p>
-    <button className={'box3d ' + (phase === 'shake' ? 'shake' : phase === 'burst' ? 'burst' : '')} onClick={open} aria-label="Tap the box to open it">
-      <div className="face top" /><div className="face side" />
-      <div className="face front">
-        <span className="tag">BLIND BOX</span><span className="series">{SERIES[p.series].name} series</span>
-        <span className="title">LongFocus</span>
-        <div className="dog"><BiscuitCanvas outfit={outfitOf({ ...eq, accessory: 'red-bow' })} anim="Tail wag" auto={false} scale={5} floor={false} /></div>
+  const p = useStore(s => s.pending)!;
+  const { w, h } = useViewport();
+  const [phase, setPhase] = useState<BoxMode>('idle');
+  const [flash, setFlash] = useState(false);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const open = () => {
+    if (phase !== 'idle') return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, calm ? ms / 3 : ms));
+    setPhase('shake');
+    at(950, () => setPhase('open'));
+    at(1750, () => setFlash(true));
+    at(2150, onRevealed);
+  };
+  const boxH = Math.max(280, Math.min(660, h - 250, (w - 20) * 660 / 560));
+  return <div className="celebrate opening-screen">
+    <PixelCorners />
+    <div className="spotlight" aria-hidden="true" />
+    <div className="opening">
+      <div className="caption">
+        <h1>Opening your {SERIES[p.series].box}…</h1>
+        <p>Biscuit is so excited he can't sit still.</p>
       </div>
-    </button>
-    <span className="chip">{phase === 'idle' ? 'Tap the box to tear it open' : 'Here it comes…'}</span>
-  </div></div>;
+      <BlindBox height={boxH} mode={phase} burst onClick={open} label={`Tap to open your ${SERIES[p.series].box}`} />
+      <span className={'chip tap-hint' + (phase === 'idle' ? '' : ' gone')}>Tap the box to tear it open</span>
+    </div>
+    {flash && <div className="flash" aria-hidden="true" />}
+  </div>;
 }
 
 export function Reveal({ onDone }: { onDone: () => void }) {
   const p = useStore(s => s.pending)!, eq = useStore(s => s.equipped);
+  const { w, h } = useViewport();
   const item = byId(p.itemId)!;
-  const r = RARITY[item.rarity], odds = oddsOf(item);
   const finish = (equip: boolean) => {
     setState(s => {
       if (equip) { if (item.series === 'fur') s.equipped.fur = item.id; else if (item.series === 'background') s.equipped.background = item.id; else s.equipped[item.series] = item.id; }
@@ -66,20 +81,14 @@ export function Reveal({ onDone }: { onDone: () => void }) {
     onDone();
   };
   const lucky = { regular: 'A lovely find!', rare: 'A Rare find!', super: 'Super Rare! Wow!', secret: 'The Secret item!!' }[item.rarity];
-  return <div className="celebrate"><Confetti /><div className="reveal">
+  const cardW = Math.max(240, Math.min(440, w - 40, (h - 290) * 440 / 560));
+  return <div className="celebrate"><PixelCorners /><Confetti /><div className="flash out" aria-hidden="true" /><div className="reveal">
     <h1>You got something new!</h1>
-    <div className="card">
-      <div className="rays" /><div className="glow" /><div className="ground" />
-      <div className="head"><span><span className="tag">BLIND BOX</span> <span style={{ fontFamily: 'var(--serif)', fontSize: 18, marginLeft: 6 }}>LongFocus</span></span>
-        <span className="name">{item.name}<small>{SERIES[item.series].name} series · {r.label} · 1 in {Math.round(100 / odds)}</small></span></div>
-      <div className="art">{item.series === 'fur' ? <BiscuitCanvas outfit={outfitOf({ ...eq, fur: item.id })} anim="Tail wag" auto={false} scale={8} floor={false} />
-        : item.series === 'background' ? <img src={THUMBS[item.scene!]} alt={item.name} /> : <ItemArt item={item} size={160} fill />}</div>
-      <div className="fine">© LONGFOCUS · STUDY BUDDY COLLECTION</div>
-    </div>
-    <p style={{ color: 'var(--muted)', margin: 0 }}>{lucky} The {item.name} is now in your {item.series === 'background' ? 'rooms' : 'wardrobe'}.</p>
-    <div style={{ display: 'flex', gap: 12 }}>
-      <button className="btn btn-dark" style={{ minWidth: 150 }} onClick={() => finish(true)}>{item.series === 'background' ? 'Use Now' : 'Equip Now'}</button>
-      <button className="btn btn-light" style={{ minWidth: 150 }} onClick={() => finish(false)}>Maybe Later</button>
+    <RewardCard item={item} outfit={outfitOf({ ...eq, fur: item.series === 'fur' ? item.id : eq.fur })} width={cardW} />
+    <p className="reveal-note">{lucky} The {item.name} is now in your {item.series === 'background' ? 'scenes' : 'wardrobe'}.</p>
+    <div className="reveal-actions">
+      <button className="btn btn-dark" onClick={() => finish(true)}>{item.series === 'background' ? 'Use Now' : 'Equip Now'}</button>
+      <button className="btn btn-light" onClick={() => finish(false)}>Maybe Later</button>
     </div>
   </div></div>;
 }

@@ -21,16 +21,18 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 | Folder | What's inside |
 | --- | --- |
 | `src/engine/biscuit.js` | Biscuit's layered sprite engine: body, head, ear, eyes, legs and tail are separate parts, so any fur, clothing or accessory moves with him. 9 animations (Idle, Tail wag, Pet, Head tilt, Scratch, Studying, Sit, Stretch & yawn, Sleep). |
-| `src/engine/items.ts` | Every collectable: 9 accessories, 9 clothing items, 10 fur colours and 3 rooms, with rarities, odds and the blind box roll. |
+| `src/engine/items.ts` | Every collectable: 9 accessories, 9 clothing items, 10 fur colours and 4 backgrounds (Plain White plus 3 rooms), with rarities, odds and the blind box roll. |
 | `src/scenes/*.js` | The three animated backgrounds (The Grand Library, Window Seat at Twilight, Cherry Blossom Bus Stop). Each draws a 480 x 300 pixel picture scaled 3x, plus lights. Room pictures and thumbnails are embedded in `src/scenes/images.ts`. |
 | `src/components/` | Canvas components: live Biscuit, item art, gift icons, and the full-screen scene stage. |
 | `src/screens/` | Home and onboarding, Customize, Series & odds, Pre-study setup, the Study Room, and the reward flow (You did it, box opening, reveal card). |
+| `src/components/BlindBox.tsx`, `RewardCard.tsx` | The 3D blind box and the reward card, built from art exported from the Figma file (`src/assets/box/`). |
 | `src/state.ts` | The saved state: owned items, what Biscuit is wearing, goals, the running session and any unopened box. |
 
 ### Rules from the designs
 - Study length decides the box: **25 min → Accessory, 50 → Clothing, 60 → Fur colour, 120 → Background**.
 - Odds per item: **Regular 16%, Rare 7%, Super Rare 5%, Secret 1%**. Items you already own are skipped, so every box is new. The Background series currently has two rooms, so they share 50 / 50.
-- New players start with the Black & Tan fur and The Grand Library.
+- New players start with the Black & Tan fur on the Plain White background, and already own The Grand Library to switch to.
+- Series & odds open only from **See full list** in the pre-study setup.
 - Biscuit always sits on the shared seat line: drawn at 10 screen pixels per sprite pixel from (500, 340) on the 1440 x 900 stage, so every background must put its seat there.
 
 ### Adding a background

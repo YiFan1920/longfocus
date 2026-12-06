@@ -49,6 +49,7 @@ export const ITEMS: Item[] = [
   { id: 'brindle', name: 'Brindle', series: 'fur', rarity: 'rare', fur: { B: '#9A6A45', K: '#4A2E1E', T: '#D1A574', U: '#B08458', pattern: (u, v) => (u + v) % 4 === 0 ? '#5A3A26' : null } },
   { id: 'grey-dapple', name: 'Grey Dapple', series: 'fur', rarity: 'super', fur: { B: '#A9A6AD', K: '#4A474C', T: '#C9A27A', U: '#AC8862', pattern: (u, v) => [ell(12, 12, 2.5, 2), ell(20, 15, 3, 2), ell(27, 11, 2, 1.6), ell(30, 4, 2, 1.6), ell(16, 11, 1.4, 1.2)].some(f => f(u, v)) ? '#4A474C' : ((u * 7 + v * 3) % 11 === 0 ? '#C7C4CA' : null) } },
   { id: 'galaxy', name: 'Galaxy', series: 'fur', rarity: 'secret', fur: { B: '#2E2A5A', K: '#1E1B40', T: '#8C7BD6', U: '#6E5EB8', pattern: (u, v) => (u * 5 + v * 7) % 23 === 0 ? '#F6E27A' : (u * 3 + v * 11) % 29 === 0 ? '#FFFFFF' : (u * 13 + v * 5) % 37 === 0 ? '#F2A0B4' : (u + 2 * v) % 9 === 0 ? '#4A3F8A' : null } },
+  { id: 'plain', name: 'Plain White', series: 'background', rarity: 'regular', starter: true, scene: 'plain' },
   { id: 'library', name: 'The Grand Library', series: 'background', rarity: 'regular', starter: true, scene: 'library' },
   { id: 'bus-stop', name: 'Cherry Blossom Bus Stop', series: 'background', rarity: 'regular', scene: 'busstop' },
   { id: 'twilight', name: 'Window Seat at Twilight', series: 'background', rarity: 'regular', scene: 'tatami' },
