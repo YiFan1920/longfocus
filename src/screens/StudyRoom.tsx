@@ -6,8 +6,9 @@ import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
 import { Modal } from './Modals';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
+import { GlassTimer, TIMER_FONTS, useDigitScale } from '../components/TimerText';
+import { useViewport } from '../components/BlindBox';
 
-const FONTS: { id: TimerFont; name: string }[] = [{ id: 'pixel', name: 'Pixel' }, { id: 'serif', name: 'Serif' }, { id: 'rounded', name: 'Rounded' }, { id: 'clean', name: 'Clean' }];
 const TIMER_COLOURS = [
   { id: 'auto', name: 'Auto', hex: '' }, { id: 'glass', name: 'Glass', hex: '' }, { id: 'ink', name: 'Ink', hex: '#1F1C19' }, { id: 'white', name: 'White', hex: '#FFFDF8' },
   { id: 'blush', name: 'Blush', hex: '#E58BA3' }, { id: 'sky', name: 'Sky', hex: '#6E94D6' }, { id: 'butter', name: 'Butter', hex: '#E6B634' }, { id: 'mint', name: 'Mint', hex: '#56A97B' },
@@ -21,6 +22,8 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   const [panel, setPanel] = useState<null | 'goals' | 'bg' | 'timer'>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [draft, setDraft] = useState('');
+  const dk = useDigitScale();
+  const { w: vw } = useViewport();
   const paused = session.pausedAt !== null;
   const left = remainingMs(session, now);
 
@@ -90,20 +93,22 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <div className="pop-head"><div><div className="eyebrow">Timer</div><h3>Style your timer</h3></div>
         <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button></div>
       <div className="label" style={{ margin: '12px 0 8px' }}>Show</div>
-      <div className="seg" role="group" aria-label="Timer display">
+      <div className="tseg" role="group" aria-label="Timer display">
         <button aria-pressed={tstyle.showSeconds} onClick={() => setState(s => { s.timer.showSeconds = true; })}>{fmt(left)}</button>
         <button aria-pressed={!tstyle.showSeconds} onClick={() => setState(s => { s.timer.showSeconds = false; })}>{mins(left)}</button>
       </div>
       <div className="label" style={{ margin: '14px 0 8px' }}>Font</div>
-      <div className="font-grid">{FONTS.map(f => <button key={f.id} className={'font-tile tf-' + f.id} aria-pressed={tstyle.font === f.id} aria-label={f.name} title={f.name}
-        onClick={() => setState(s => { s.timer.font = f.id; })}>25:00</button>)}</div>
+      <div className="font-grid">{(Object.keys(TIMER_FONTS) as TimerFont[]).map(id => <button key={id} className={'font-tile tf-' + id} aria-pressed={tstyle.font === id} aria-label={TIMER_FONTS[id].name} title={TIMER_FONTS[id].name}
+        onClick={() => setState(s => { s.timer.font = id; })}><span style={{ fontSize: 24 * dk[id].k, transform: `translateY(${dk[id].dy}em)` }}>25:00</span></button>)}</div>
       <div className="label" style={{ margin: '14px 0 8px' }}>Colour</div>
       <div className="swatches" role="group" aria-label="Timer colour">{TIMER_COLOURS.map(c => <button key={c.id} className={'swatch tc-sw-' + c.id + (tstyle.colour === c.id ? ' on' : '')} style={c.hex ? { background: c.hex } : undefined}
         title={c.name} aria-label={c.name} aria-pressed={tstyle.colour === c.id} onClick={() => setState(s => { s.timer.colour = c.id; })} />)}</div>
     </div>}
 
     <div className={`timer tf-${tstyle.font} tc-${tstyle.colour}`} aria-live="off" style={(() => { const c = TIMER_COLOURS.find(x => x.id === tstyle.colour); return c?.hex ? { color: c.hex } : undefined; })()}>
-      <span>{tstyle.showSeconds ? fmt(left) : mins(left)}</span>
+      {tstyle.colour === 'glass'
+        ? <GlassTimer text={tstyle.showSeconds ? fmt(left) : mins(left)} font={tstyle.font} size={Math.round(Math.max(88, Math.min(190, vw * 0.15)) * dk[tstyle.font].k)} light={plain && !dark} />
+        : <span style={{ fontSize: `calc(clamp(88px, 15vw, 190px) * ${dk[tstyle.font].k})`, transform: `translateY(${dk[tstyle.font].dy}em)` }}>{tstyle.showSeconds ? fmt(left) : mins(left)}</span>}
     </div>
     <div className="room-actions">
       <button className={'btn ' + (plain && !dark ? 'btn-dark' : 'btn-light')} style={{ minWidth: 150 }} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>

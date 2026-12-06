@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { ITEMS, byId, type SeriesId } from './engine/items';
 
-export type TimerFont = 'pixel' | 'serif' | 'rounded' | 'clean';
+export type TimerFont = 'pixel' | 'serif' | 'fredoka' | 'clean';
 export interface Goal { id: string; text: string; done: boolean }
 export interface Session {
   subject: string;
@@ -66,6 +66,7 @@ function load(): State {
     if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
     s.owned = Array.from(new Set([...s.owned, ...unlocks()]));
     s.timer = { ...fresh().timer, ...s.timer };
+    if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';
     s.version = VERSION;
     return s;
   } catch { return fresh(); }
