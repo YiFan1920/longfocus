@@ -40,7 +40,14 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const { w, h } = useViewport();
   const last = SLIDES.length - 1;
   const go = (n: number) => setI(Math.max(0, Math.min(last, n)));
-  const finish = () => { setState(s => { s.onboarded = true; }); onDone(); };
+  // Closing fades the onboarding away to reveal the home page underneath, then removes it.
+  const [closing, setClosing] = useState(false);
+  const finish = () => {
+    if (closing) return;
+    setClosing(true);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { setState(s => { s.onboarded = true; }); onDone(); }, calm ? 0 : 650);
+  };
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') finish(); if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
@@ -66,7 +73,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   };
   const track = { transform: `translateX(calc(${-i * 100}% + ${drag ?? 0}px))`, transition: drag === null ? undefined : 'none' };
 
-  return <div className="onb" role="dialog" aria-modal="true" aria-roledescription="carousel" aria-label="How LongFocus works">
+  return <div className={'onb' + (closing ? ' closing' : '')} role="dialog" aria-modal="true" aria-roledescription="carousel" aria-label="How LongFocus works">
     <PixelCorners />
     <header className="onb-top"><span className="brand-ink">LongFocus</span><button className="skip" onClick={finish}>Skip</button></header>
     <div className="onb-body" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>

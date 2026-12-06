@@ -406,3 +406,8 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 /* study room bubbles: slightly see-through, and still */
 .room .pet-tip, .room .study-tip { background: #ffffffcc; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .room .study-tip, .room .study-tip:hover { animation: none; transform: none; transition: none; }
+/* onboarding closes with a soft fade (content lifts away first), revealing the home page underneath */
+.onb.closing { animation: onbout .65s cubic-bezier(.4, 0, .2, 1) forwards; pointer-events: none; }
+.onb.closing .onb-body, .onb.closing .onb-top { animation: onbcontent .45s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes onbout { 0%, 25% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes onbcontent { to { opacity: 0; transform: translateY(-14px) scale(.985) } }
