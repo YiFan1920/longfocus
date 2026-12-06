@@ -50,8 +50,8 @@ for (let y = 14; y <= 17; y++) for (let x = 11; x <= 33; x++) if (!(x === 33 && 
 export function ItemArt({ item, size = 80, hidden = false, fill = false }: { item: Item; size?: number; hidden?: boolean; fill?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = ref.current!, ctx = c.getContext('2d')!; ctx.clearRect(0, 0, c.width, c.height);
-    if (item.series === 'background') return;
+    if (item.series === 'background' || !ref.current) return;
+    const c = ref.current, ctx = c.getContext('2d')!; ctx.clearRect(0, 0, c.width, c.height);
     let px: [number, number, string][] = [];
     if (item.px) px = item.px;
     else if (item.pattern) px = MASK.map(([x, y]) => [x, y, y === 17 || (x > 25 && y === 13) ? item.trim! : item.pattern!(x, y)]);

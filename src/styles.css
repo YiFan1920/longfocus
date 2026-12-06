@@ -13,8 +13,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 /* buttons */
 .btn { border: 0; border-radius: 999px; padding: 12px 26px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; transition: transform .1s; }
 .btn:active { transform: translateY(1px); }
-.btn-dark { background: linear-gradient(#2E2E2E, #050505); color: #fff; box-shadow: 0 8px 18px -8px #000a, inset 0 1px 0 #ffffff22; }
-.btn-light { background: linear-gradient(#FBF9F6, #ECE7DF); color: var(--ink); box-shadow: 0 6px 14px -8px #0004, inset 0 1px 0 #fff; }
+.btn-dark { background: linear-gradient(#2E2E2E, #060606); color: #fff; border: 1px solid #4A4A4A; }
+.btn-dark:hover { background: linear-gradient(#3D3D3D, #121212); }
+.btn-dark:active { background: linear-gradient(#0E0E0E, #000); }
+.btn-light { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.btn-light:hover { background: #FAF8F5; border-color: #DDD5C8; }
+.btn-light:active { background: var(--sunken); }
 .btn-wide { width: 100%; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .link { border: 0; background: none; color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; }
@@ -28,10 +32,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 .home .tag { color: var(--muted); margin: 10px 0 10px; }
 .home .dog-wrap { position: relative; width: min(560px, 92vw); }
 .home .dog-wrap canvas { width: 100%; height: auto; cursor: pointer; }
-.bubble { position: absolute; right: 2%; top: 22%; background: #fff; border: 2px solid #3A2418; border-radius: 4px; padding: 6px 12px; font-family: var(--serif); font-size: 18px; box-shadow: 3px 3px 0 #C8B8A0; }
-.bubble::after { content: ''; position: absolute; left: -8px; bottom: -8px; width: 8px; height: 8px; background: #3A2418; }
+/* "dress me up" speech bubble (Figma 4:101): white box, 2px brown border, hard 3px offset shadow, tail pointing down-left at Biscuit */
+.bubble { position: absolute; left: 82%; top: 14%; background: #fff; border: 2px solid #4A2C1A; border-radius: 4px; padding: 9px 14px; font-family: var(--serif); font-size: 20px; line-height: 22px; color: var(--ink); white-space: nowrap; box-shadow: 3px 3px 0 #EDE7DB; transition: transform .15s; animation: bubble 3.2s ease-in-out infinite; transform-origin: 0 100%; }
+.bubble::after { content: ''; position: absolute; left: -2px; top: 100%; width: 12px; height: 9px; background: #4A2C1A; clip-path: polygon(0 100%, 35% 0, 100% 0); }
+.bubble:hover { transform: rotate(-3deg) scale(1.04); animation-play-state: paused; }
+@keyframes bubble { 0%, 100% { translate: 0 0 } 50% { translate: 0 -4px } }
 .home .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
-.home .corner { position: absolute; top: 18px; right: 20px; display: flex; gap: 8px; }
 .pending { margin-top: 22px; display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 14px; box-shadow: 0 10px 30px -18px #0004; }
 
 /* modals */
@@ -40,6 +46,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .modal h2 { font-size: 40px; line-height: 1; }
 @keyframes fade { from { opacity: 0 } }
+.scrim.stacked { background: #1f1c1914; backdrop-filter: none; animation: fade .2s; }
+.scrim.stacked .modal { animation: grow .28s cubic-bezier(.2, .9, .3, 1.1); box-shadow: 0 30px 90px -20px #0006; }
+@keyframes grow { from { transform: scale(.94); opacity: 0 } }
 @keyframes rise { from { transform: translateY(12px); opacity: 0 } }
 .label { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 8px; }
 .label small { color: var(--muted); font-weight: 400; }
@@ -204,7 +213,7 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .opening { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; min-height: 100%; justify-content: center; gap: 0; }
 .opening .caption h1 { font-size: clamp(34px, 4.4vw, 46px); }
 .opening .caption p { color: var(--muted); margin: 6px 0 0; }
-.tap-hint { transition: opacity .3s; margin-top: 4px; font-weight: 600; box-shadow: 0 6px 16px -10px #0003; }
+.tap-hint { transition: opacity .3s; margin-top: 4px; font-weight: 600; }
 .tap-hint.gone { opacity: 0; }
 .flash { position: fixed; inset: 0; background: #fff; z-index: 50; pointer-events: none; animation: flashin .4s ease-in forwards; }
 .flash.out { animation: flashout .6s ease-out forwards; opacity: 0; }

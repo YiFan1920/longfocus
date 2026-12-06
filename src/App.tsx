@@ -16,18 +16,19 @@ export default function App() {
   const finish = useCallback(() => { completeSession(); setScreen('complete'); }, []);
   const openOdds = (s: SeriesId) => setSheet(prev => ({ odds: s, back: prev && typeof prev === 'object' ? prev.back : prev }));
 
+  // The odds pop-up opens on top of whatever sheet it came from, which stays open underneath.
+  const base = sheet && typeof sheet === 'object' ? sheet.back : sheet;
   let body: React.ReactNode;
   if (screen === 'study' && getState().session) body = <StudyRoom onFinish={finish} onQuit={() => setScreen('home')} />;
   else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (useStoreReset(), setScreen('home'))} />;
   else if (screen === 'opening' && pending) body = <BoxOpening onRevealed={() => setScreen('reveal')} />;
   else if (screen === 'reveal' && pending) body = <Reveal onDone={() => setScreen('home')} />;
   else body = <main className="home">
-    <div className="corner"><button className="chip" onClick={() => setSheet('customize')}>Wardrobe</button><button className="chip" onClick={() => setSheet('onboarding')}>How it works</button></div>
     <h1>LongFocus</h1>
     <p className="tag">Focus to earn blindboxes. Dress up your little dachshund!</p>
     <div className="dog-wrap">
       <BiscuitCanvas outfit={outfitOf(eq)} scale={12} />
-      <button className="bubble" onClick={() => setSheet('customize')}>dress me up</button>
+      <button className="bubble" onClick={() => setSheet('customize')} aria-label="Dress up Biscuit">dress me up</button>
     </div>
     <div className="actions">
       <button className="btn btn-dark" onClick={() => setSheet('prestudy')}>Start Studying →</button>
@@ -38,10 +39,10 @@ export default function App() {
 
   return <>
     {body}
-    {sheet === 'onboarding' && <Onboarding onDone={() => setSheet(null)} />}
-    {sheet === 'customize' && <Customize onClose={() => setSheet(null)} />}
-    {sheet === 'prestudy' && <PreStudy onClose={() => setSheet(null)} onSeries={openOdds} onStart={(subj, min, series) => { startSession(subj, min, series); setSheet(null); setScreen('study'); }} />}
-    {sheet && typeof sheet === 'object' && <OddsModal initial={sheet.odds} onClose={() => setSheet(sheet.back)} />}
+    {base === 'onboarding' && <Onboarding onDone={() => setSheet(null)} />}
+    {base === 'customize' && <Customize onClose={() => setSheet(null)} />}
+    {base === 'prestudy' && <PreStudy onClose={() => setSheet(null)} onSeries={openOdds} onStart={(subj, min, series) => { startSession(subj, min, series); setSheet(null); setScreen('study'); }} />}
+    {sheet && typeof sheet === 'object' && <OddsModal initial={sheet.odds} stacked={!!sheet.back} onClose={() => setSheet(sheet.back)} />}
   </>;
 }
 // A finished series gives no box: clear the empty reward and go home.

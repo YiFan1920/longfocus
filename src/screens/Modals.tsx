@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ITEMS, RARITY, SERIES, byId, oddsOf, seriesItems, type Item, type SeriesId } from '../engine/items';
 import { setState, useStore } from '../state';
 import { BiscuitCanvas, FurSwatch, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
 import { BlindBox, useViewport } from '../components/BlindBox';
 import { PixelCorners } from '../components/PixelCorners';
 
-export function Modal({ onClose, children, className, label }: { onClose: () => void; children: React.ReactNode; className?: string; label: string }) {
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
-  return <div className="scrim" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+export function Modal({ onClose, children, className, label, stacked = false }: { onClose: () => void; children: React.ReactNode; className?: string; label: string; stacked?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Escape closes only the top pop-up when two are open.
+    const k = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const all = document.querySelectorAll('.scrim'); if (all[all.length - 1] === ref.current) onClose(); };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  }, [onClose]);
+  return <div ref={ref} className={'scrim' + (stacked ? ' stacked' : '')} onMouseDown={e => e.target === e.currentTarget && onClose()}>
     <div className={'modal ' + (className ?? '')} role="dialog" aria-modal="true" aria-label={label}>{children}</div>
   </div>;
 }
@@ -60,12 +65,12 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 const Arrow = () => <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M0 4.5h7V0l7 6-7 6V7.5H0z" fill="currentColor" /></svg>;
 
 /* ---------- Series & odds ---------- */
-export function OddsModal({ initial, onClose }: { initial: SeriesId; onClose: () => void }) {
+export function OddsModal({ initial, onClose, stacked = false }: { initial: SeriesId; onClose: () => void; stacked?: boolean }) {
   const [s, setS] = useState<SeriesId>(initial);
   const owned = useStore(st => st.owned);
   const items = seriesItems(s).filter(i => !i.starter);
   const have = items.filter(i => owned.includes(i.id)).length;
-  return <Modal onClose={onClose} className="odds" label={`${SERIES[s].name} series odds`}>
+  return <Modal onClose={onClose} className="odds" label={`${SERIES[s].name} series odds`} stacked={stacked}>
     <div className="modal-head">
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><GiftIcon series={s} size={48} />
         <div><div className="eyebrow">{SERIES[s].minutes}-min blind box · what could be inside</div><h2>{SERIES[s].name} Series</h2></div></div>
