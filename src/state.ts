@@ -20,7 +20,7 @@ export interface State {
   studyTipSeen: boolean;        // the "set your scene & goals here" bubble in the study room
   stillScene: boolean;
   petTipSeen: boolean;           // Biscuit's "click to pet me" bubble in the study room          // freeze the background scene's animation (Biscuit still moves)
-  timer: { font: TimerFont; colour: string; showSeconds: boolean };
+  timer: { font: TimerFont; colour: string; showSeconds: boolean; offset: { x: number; y: number } };  // offset: where the timer was dragged, as a fraction of the window
   owned: string[];
   equipped: { fur: string; clothing: string | null; accessory: string | null; background: string };
   goals: Goal[];
@@ -46,7 +46,7 @@ const fresh = (): State => ({
   studyTipSeen: false,
   stillScene: false,
   petTipSeen: false,
-  timer: { font: 'pixel', colour: 'auto', showSeconds: true },
+  timer: { font: 'pixel', colour: 'auto', showSeconds: true, offset: { x: 0, y: 0 } },
   owned: [...starter, ...unlocks()],
   equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'plain' },
   goals: [],

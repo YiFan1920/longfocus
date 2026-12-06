@@ -1,5 +1,5 @@
 import { THUMBS } from '../scenes/images';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
 import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
 import { SceneStage } from '../components/SceneStage';
@@ -104,12 +104,16 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <div className="label" style={{ margin: '14px 0 8px' }}>Colour</div>
       <div className="swatches" role="group" aria-label="Timer colour">{TIMER_COLOURS.map(c => <button key={c.id} className={'swatch tc-sw-' + c.id + (tstyle.colour === c.id ? ' on' : '')} style={c.hex ? { background: c.hex } : undefined}
         title={c.name} aria-label={c.name} aria-pressed={tstyle.colour === c.id} onClick={() => setState(s => { s.timer.colour = c.id; })} />)}</div>
+      <p className="drag-note">Drag the timer to move it.
+        {(tstyle.offset.x !== 0 || tstyle.offset.y !== 0) && <button onClick={() => setState(s => { s.timer.offset = { x: 0, y: 0 }; })}>Reset position</button>}</p>
     </div>}
 
     <div className={`timer tf-${tstyle.font} tc-${tstyle.colour}`} aria-live="off" style={(() => { const c = TIMER_COLOURS.find(x => x.id === tstyle.colour); return c?.hex ? { color: c.hex } : undefined; })()}>
-      {tstyle.colour === 'glass'
-        ? <GlassTimer text={tstyle.showSeconds ? fmt(left) : mins(left)} font={tstyle.font} size={Math.round(Math.max(88, Math.min(190, vw * 0.15)) * dk[tstyle.font].k)} light={plain && !dark} />
-        : <span style={{ fontSize: `calc(clamp(88px, 15vw, 190px) * ${dk[tstyle.font].k})`, transform: `translateY(${dk[tstyle.font].dy}em)` }}>{tstyle.showSeconds ? fmt(left) : mins(left)}</span>}
+      <TimerDrag offset={tstyle.offset}>
+        {tstyle.colour === 'glass'
+          ? <GlassTimer text={tstyle.showSeconds ? fmt(left) : mins(left)} font={tstyle.font} size={Math.round(Math.max(88, Math.min(190, vw * 0.15)) * dk[tstyle.font].k)} light={plain && !dark} />
+          : <span style={{ fontSize: `calc(clamp(88px, 15vw, 190px) * ${dk[tstyle.font].k})`, transform: `translateY(${dk[tstyle.font].dy}em)` }}>{tstyle.showSeconds ? fmt(left) : mins(left)}</span>}
+      </TimerDrag>
     </div>
     <div className="room-actions">
       <button className={'btn ' + (plain && !dark ? 'btn-dark' : 'btn-light')} style={{ minWidth: 150 }} onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
@@ -130,6 +134,33 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       </div>
     </Modal>}
   </div>;
+}
+
+/** Lets the timer be dragged anywhere in the room; the spot is saved as a fraction of the window so it survives resizing. */
+function TimerDrag({ offset, children }: { offset: { x: number; y: number }; children: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [live, setLive] = useState<{ x: number; y: number } | null>(null);
+  const drag = useRef<{ px: number; py: number; ox: number; oy: number; min: { x: number; y: number }; max: { x: number; y: number } } | null>(null);
+  const cur = live ?? { x: offset.x * innerWidth, y: offset.y * innerHeight };
+  const down = (e: React.PointerEvent) => {
+    const el = ref.current!, room = el.closest('.room')!.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const baseL = r.left - cur.x, baseT = r.top - cur.y, pad = 8;
+    drag.current = { px: e.clientX, py: e.clientY, ox: cur.x, oy: cur.y,
+      min: { x: room.left + pad - baseL, y: room.top + 56 - baseT }, max: { x: room.right - pad - r.width - baseL, y: room.bottom - pad - r.height - baseT } };
+    el.setPointerCapture(e.pointerId); setLive(cur);
+  };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current; if (!d) return;
+    const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
+    setLive({ x: clamp(d.ox + e.clientX - d.px, d.min.x, d.max.x), y: clamp(d.oy + e.clientY - d.py, d.min.y, d.max.y) });
+  };
+  const up = () => {
+    if (!drag.current || !live) return; drag.current = null;
+    const x = live.x / innerWidth, y = live.y / innerHeight;
+    setState(s => { s.timer.offset = { x: +x.toFixed(4), y: +y.toFixed(4) }; }); setLive(null);
+  };
+  return <span ref={ref} className={'timer-drag' + (live ? ' dragging' : '')} style={{ transform: `translate(${cur.x}px, ${cur.y}px)` }}
+    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} title="Drag to move the timer">{children}</span>;
 }
 
 export function startSession(subject: string, minutes: number, series: SeriesId) {

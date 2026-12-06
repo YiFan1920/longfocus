@@ -416,3 +416,9 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 .scrim.closing .modal { animation: modalout .24s cubic-bezier(.4, 0, .2, 1) forwards; }
 @keyframes scrimout { to { opacity: 0 } }
 @keyframes modalout { to { opacity: 0; transform: translateY(10px) scale(.97) } }
+/* the timer can be dragged around the room */
+.timer-drag { display: inline-flex; align-items: center; justify-content: center; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 16px; }
+.timer-drag.dragging { cursor: grabbing; }
+.timer-drag:hover { outline: 1px dashed color-mix(in srgb, currentColor 45%, transparent); outline-offset: 6px; }
+.drag-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.drag-note button { border: 0; background: none; padding: 0; color: var(--primary); font-weight: 600; font-size: 12px; }
