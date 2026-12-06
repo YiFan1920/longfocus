@@ -6,18 +6,18 @@ const SPRITES = {
   arrow: { src: arrow, w: 24, h: 38, hx: 0, hy: 0 },
   hand: { src: hand, w: 32, h: 34, hx: 10, hy: 0 },
 };
-const FOLLOW = 0.42;   // how far the cursor catches up each frame (lower = more lag)
+const FOLLOW = 0.55;   // how far the cursor catches up each frame (lower = more lag)
 const SPACING = 9;     // px of movement between trail pixels
 const PX = 2;          // trail art is drawn on a 2px grid so it stays crisp and pixel-y
 // The soft greys from the corner pixels in Figma, plus one a touch deeper so the trail still reads on white.
 const COLOURS = ['#EBE9E5', '#E5E1DC', '#F1EFED', '#DCD7D0'];
 const CLICKABLE = 'button, a, canvas, [role="button"], input, label';
 
-interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; col: string; spark: boolean }
+interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; col: string }
 
 /**
  * Pixel cursor for the home page: the arrow (or hand over things you can click) eases after the mouse and
- * leaves a trail of soft grey pixels and little pixel sparkles that drift and fade.
+ * leaves a trail of soft grey pixel specks that drift and fade.
  * Only on devices with a mouse, and not when reduced motion is on; otherwise the plain pixel cursor from styles.css is used.
  */
 export function PixelCursor({ active }: { active: boolean }) {
@@ -32,15 +32,14 @@ export function PixelCursor({ active }: { active: boolean }) {
     size(); addEventListener('resize', size);
     const target = { x: -100, y: -100 }, pos = { x: -100, y: -100 }, last = { x: -100, y: -100 };
     const bits: Bit[] = [];
-    let kind: keyof typeof SPRITES = 'arrow', shown = false, started = false, raf = 0, prev = performance.now(), n = 0;
+    let kind: keyof typeof SPRITES = 'arrow', shown = false, started = false, raf = 0, prev = performance.now();
     const setKind = (k: keyof typeof SPRITES) => { if (k === kind) return; kind = k; img.src = SPRITES[k].src; img.width = SPRITES[k].w; img.height = SPRITES[k].h; };
     const spawn = (x: number, y: number, dx: number, dy: number) => {
-      const spark = n++ % 5 === 2;
       bits.push({
         x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6,
         vx: -dx * 0.02 + (Math.random() - 0.5) * 10, vy: -dy * 0.02 + 6 + Math.random() * 8,
-        age: 0, life: 0.55 + Math.random() * 0.45, size: spark ? 3 : 2 + Math.floor(Math.random() * 3),
-        col: spark ? COLOURS[3] : COLOURS[Math.floor(Math.random() * 3)], spark,
+        age: 0, life: 0.55 + Math.random() * 0.45, size: 2 + Math.floor(Math.random() * 3),
+        col: COLOURS[Math.floor(Math.random() * COLOURS.length)],
       });
       if (bits.length > 160) bits.shift();
     };
@@ -76,9 +75,7 @@ export function PixelCursor({ active }: { active: boolean }) {
         ctx.globalAlpha = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
         ctx.fillStyle = b.col;
         const u = Math.max(1, Math.round(b.size * (1 - k * 0.5))) * PX, x = snap(b.x), y = snap(b.y);
-        if (b.spark) { // little pixel plus-sign sparkle
-          ctx.fillRect(x - u * 1.5, y - u / 2, u * 3, u); ctx.fillRect(x - u / 2, y - u * 1.5, u, u * 3);
-        } else ctx.fillRect(x - u / 2, y - u / 2, u, u);
+        ctx.fillRect(x - u / 2, y - u / 2, u, u);
       }
       ctx.globalAlpha = 1;
       raf = requestAnimationFrame(frame);
