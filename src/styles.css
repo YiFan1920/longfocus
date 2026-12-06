@@ -281,9 +281,10 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .skip { border: 0; background: none; font-weight: 600; font-size: 14px; padding: 8px; }
 .onb-body { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 0 40px; touch-action: pan-y; user-select: none; }
 .onb-viewport { width: 100%; overflow: hidden; }
-.onb-track { display: flex; transition: transform .55s cubic-bezier(.22, .8, .2, 1); will-change: transform; }
-.onb-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0 20px; transition: opacity .55s; }
-.onb-slide[aria-hidden="true"] { opacity: .25; }
+.onb-track { display: flex; transition: transform .85s cubic-bezier(.65, 0, .35, 1); will-change: transform; }
+.onb-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0 20px; opacity: 1; transition: opacity .65s ease .2s; }
+/* leaving slide fades out as it moves away; arriving slide fades in as it settles */
+.onb-slide[aria-hidden="true"] { opacity: 0; transition: opacity .5s ease; }
 .onb-text { justify-content: flex-start; }
 .onb-body h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.05; }
 .onb-body p { color: var(--muted); max-width: 560px; line-height: 1.6; margin: 14px 0 26px; font-size: 15px; }
@@ -300,7 +301,7 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 /* page dots: the active one stretches into a pill, on the same timing as the slide */
 .dots { display: flex; justify-content: center; margin: 22px 0 14px; }
 .dots button { border: 0; background: none; padding: 8px 3px; cursor: pointer; display: grid; place-items: center; }
-.dots i { display: block; width: 8px; height: 6px; border-radius: 3px; background: #DDD6CB; transition: width .55s cubic-bezier(.22, .8, .2, 1), background-color .55s; }
+.dots i { display: block; width: 8px; height: 6px; border-radius: 3px; background: #DDD6CB; transition: width .85s cubic-bezier(.65, 0, .35, 1), background-color .85s; }
 .dots .on i { background: var(--ink); width: 22px; }
 .dots button:focus-visible { outline: none; }
 .dots button:focus-visible i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary); }
