@@ -1,0 +1,70 @@
+// App state, saved in the browser (localStorage). One small store, read with useStore().
+import { useSyncExternalStore } from 'react';
+import { ITEMS, byId, type SeriesId } from './engine/items';
+
+export interface Goal { id: string; text: string; done: boolean }
+export interface Session {
+  subject: string;
+  minutes: number;
+  series: SeriesId;
+  startedAt: number;      // ms
+  pausedAt: number | null;
+  pausedMs: number;        // total time spent paused
+}
+export interface Reward { series: SeriesId; itemId: string | null; minutes: number }
+export interface State {
+  onboarded: boolean;
+  owned: string[];
+  equipped: { fur: string; clothing: string | null; accessory: string | null; background: string };
+  goals: Goal[];
+  session: Session | null;
+  pending: Reward | null;       // a finished session's blind box, waiting to be opened
+  lastMinutes: number;
+  history: { at: number; minutes: number; series: SeriesId; itemId: string | null }[];
+}
+
+const KEY = 'longfocus:v1';
+const starter = ITEMS.filter(i => i.starter).map(i => i.id);
+const fresh = (): State => ({
+  onboarded: false,
+  owned: starter,
+  equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'library' },
+  goals: [],
+  session: null,
+  pending: null,
+  lastMinutes: 50,
+  history: [],
+});
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return fresh();
+    const s = { ...fresh(), ...JSON.parse(raw) } as State;
+    s.owned = Array.from(new Set([...starter, ...s.owned.filter(id => byId(id))]));
+    return s;
+  } catch { return fresh(); }
+}
+
+let state = load();
+const subs = new Set<() => void>();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: keep going in memory */ } }
+
+export function setState(fn: (s: State) => State | void) {
+  const draft = structuredClone(state);
+  const next = fn(draft) || draft;
+  state = next; save(); subs.forEach(f => f());
+}
+export const getState = () => state;
+export function useStore<T>(pick: (s: State) => T): T {
+  return useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb); }, () => pick(state));
+}
+export function resetAll() { state = fresh(); save(); subs.forEach(f => f()); }
+
+/** Testing helper: open the app with ?fast to make each study minute last one second. */
+export const MINUTE_MS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fast') ? 1000 : 60_000;
+
+export function remainingMs(s: Session, now = Date.now()) {
+  const elapsed = (s.pausedAt ?? now) - s.startedAt - s.pausedMs;
+  return Math.max(0, s.minutes * MINUTE_MS - elapsed);
+}

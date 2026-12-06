@@ -1,0 +1,42 @@
+# LongFocus
+
+Focus to earn blind boxes. Dress up Biscuit, your little pixel dachshund.
+
+A study timer as a web app: pick how long you'll study, keep Biscuit company in a cosy pixel-art room while the timer runs, and finish to open a blind box with a new hat, outfit, fur colour or room.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+```
+
+**Testing tip:** add `?fast` to the address (for example `http://localhost:5173/?fast`) and every study minute lasts one second, so a 25-minute session ends in 25 seconds.
+
+Progress is saved in the browser (localStorage), so there are no accounts yet.
+
+## How it fits together
+
+| Folder | What's inside |
+| --- | --- |
+| `src/engine/biscuit.js` | Biscuit's layered sprite engine: body, head, ear, eyes, legs and tail are separate parts, so any fur, clothing or accessory moves with him. 9 animations (Idle, Tail wag, Pet, Head tilt, Scratch, Studying, Sit, Stretch & yawn, Sleep). |
+| `src/engine/items.ts` | Every collectable: 9 accessories, 9 clothing items, 10 fur colours and 3 rooms, with rarities, odds and the blind box roll. |
+| `src/scenes/*.js` | The three animated backgrounds (The Grand Library, Window Seat at Twilight, Cherry Blossom Bus Stop). Each draws a 480 x 300 pixel picture scaled 3x, plus lights. Large room pictures live in `public/scenes/`. |
+| `src/components/` | Canvas components: live Biscuit, item art, gift icons, and the full-screen scene stage. |
+| `src/screens/` | Home and onboarding, Customize, Series & odds, Pre-study setup, the Study Room, and the reward flow (You did it, box opening, reveal card). |
+| `src/state.ts` | The saved state: owned items, what Biscuit is wearing, goals, the running session and any unopened box. |
+
+### Rules from the designs
+- Study length decides the box: **25 min → Accessory, 50 → Clothing, 60 → Fur colour, 120 → Background**.
+- Odds per item: **Regular 16%, Rare 7%, Super Rare 5%, Secret 1%**. Items you already own are skipped, so every box is new. The Background series currently has two rooms, so they share 50 / 50.
+- New players start with the Black & Tan fur and The Grand Library.
+- Biscuit always sits on the shared seat line: drawn at 10 screen pixels per sprite pixel from (500, 340) on the 1440 x 900 stage, so every background must put its seat there.
+
+### Adding a background
+1. Make the scene module in `src/scenes/` exporting `create()` (see the existing three), and put any pre-rendered room picture in `public/scenes/`.
+2. Add a loader in `src/components/SceneStage.tsx` and an item in `src/engine/items.ts` (series `background`).
+3. Add a `*-thumb.jpg` in `public/scenes/` for the pickers.
+
+## Deploying
+Pushing to `main` builds the site and publishes it with GitHub Pages (see `.github/workflows/deploy.yml`). In the repo's Settings → Pages, set the source to **GitHub Actions** once.
