@@ -399,5 +399,6 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .modal { color: var(--ink); }
 /* lagging pixel cursor with a short ghost trail (PixelCursor.tsx); the real cursor is hidden only on the home page */
 .pixel-cursor { position: fixed; inset: 0; pointer-events: none; z-index: 1000; transition: opacity .15s; }
+.pixel-cursor canvas { position: absolute; left: 0; top: 0; }
 .pixel-cursor img { position: absolute; left: 0; top: 0; image-rendering: pixelated; will-change: transform; }
 html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !important; }
