@@ -31,7 +31,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 .home h1 { font-size: clamp(56px, 9vw, 92px); line-height: .95; }
 .home .tag { color: var(--muted); margin: 10px 0 10px; }
 .home .dog-wrap { position: relative; width: min(560px, 92vw); }
-.home .dog-wrap canvas { width: 100%; height: auto; cursor: pointer; }
+.home .dog-wrap canvas { width: 100%; height: auto; }
 /* "dress me up" speech bubble (Figma 4:101): white box, 2px brown border, hard 3px offset shadow, tail pointing down-left at Biscuit */
 .bubble { position: absolute; left: 82%; top: 14%; background: #fff; border: 2px solid #4A2C1A; border-radius: 4px; padding: 9px 14px; font-family: var(--serif); font-size: 20px; line-height: 22px; color: var(--ink); white-space: nowrap; box-shadow: 3px 3px 0 #EDE7DB; transition: transform .15s; animation: bubble 3.2s ease-in-out infinite; transform-origin: 0 100%; }
 .bubble::after { content: ''; position: absolute; left: -2px; top: 100%; width: 12px; height: 9px; background: #4A2C1A; clip-path: polygon(0 100%, 35% 0, 100% 0); }
@@ -396,3 +396,7 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .home button, .home a, .home canvas, .home [role="button"] { cursor: url('./assets/cursor/hand.png') 10 0, pointer; cursor: -webkit-image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; cursor: image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; }
 /* pop-ups always use the normal ink colour, whatever colour the room behind them is */
 .modal { color: var(--ink); }
+/* lagging pixel cursor with a short ghost trail (PixelCursor.tsx); the real cursor is hidden only on the home page */
+.pixel-cursor { position: fixed; inset: 0; pointer-events: none; z-index: 1000; transition: opacity .15s; }
+.pixel-cursor img { position: absolute; left: 0; top: 0; image-rendering: pixelated; will-change: transform; }
+html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !important; }

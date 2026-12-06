@@ -4,6 +4,7 @@ import { getState, setState, useStore } from './state';
 import { BiscuitCanvas, GiftIcon, outfitOf } from './components/pixel';
 import { Customize, OddsModal, Onboarding, PreStudy } from './screens/Modals';
 import { StudyRoom, startSession } from './screens/StudyRoom';
+import { PixelCursor } from './components/PixelCursor';
 import { BoxOpening, Reveal, SessionComplete, completeSession } from './screens/Rewards';
 
 type Screen = 'home' | 'study' | 'complete' | 'opening' | 'reveal';
@@ -18,12 +19,12 @@ export default function App() {
 
   // The odds pop-up opens on top of whatever sheet it came from, which stays open underneath.
   const base = sheet && typeof sheet === 'object' ? sheet.back : sheet;
-  let body: React.ReactNode;
+  let body: React.ReactNode, isHome = false;
   if (screen === 'study' && getState().session) body = <StudyRoom onFinish={finish} onQuit={() => setScreen('home')} />;
   else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (useStoreReset(), setScreen('home'))} />;
   else if (screen === 'opening' && pending) body = <BoxOpening onRevealed={() => setScreen('reveal')} />;
   else if (screen === 'reveal' && pending) body = <Reveal onDone={() => setScreen('home')} />;
-  else body = <main className="home">
+  else isHome = true, body = <main className="home">
     <h1>LongFocus</h1>
     <p className="tag">Focus to earn blindboxes. Dress up your little dachshund!</p>
     <div className="dog-wrap">
@@ -38,6 +39,7 @@ export default function App() {
   </main>;
 
   return <>
+    <PixelCursor active={isHome} />
     {body}
     {base === 'onboarding' && <Onboarding onDone={() => setSheet(null)} />}
     {base === 'customize' && <Customize onClose={() => setSheet(null)} />}
