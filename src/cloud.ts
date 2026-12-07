@@ -4,8 +4,12 @@ import { createClient, type User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { freshState, getState, replaceState, setState, subscribe, type State } from './state';
 
-const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+// The project URL and publishable key are public by design (the database rules in supabase/schema.sql keep data safe).
+const url = import.meta.env.VITE_SUPABASE_URL || 'https://qsqsgfneorioqaitxlvf.supabase.co';
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_g-mNheBQafkjYeAC30uWyA_2pFCiWrs';
+// Off when running locally (so testing doesn't count as real usage); add ?cloud to the address to switch it on.
+const local = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !new URLSearchParams(location.search).has('cloud');
+export const supabase = url && key && !local ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
 export const cloudEnabled = !!supabase;
 
 // ---------- who's signed in ----------

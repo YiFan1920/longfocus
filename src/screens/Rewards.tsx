@@ -66,14 +66,14 @@ export function BoxOpening({ onRevealed }: { onRevealed: () => void }) {
         <h1>Opening your {SERIES[p.series].box}…</h1>
         <p>Biscuit is so excited he can't sit still.</p>
       </div>
-      <BlindBox height={boxH} mode={phase} burst onClick={open} label={`Tap to open your ${SERIES[p.series].box}`} />
+      <BlindBox height={boxH} mode={phase} burst series={p.series} onClick={open} label={`Tap to open your ${SERIES[p.series].box}`} />
       <span className={'chip tap-hint' + (phase === 'idle' ? '' : ' gone')}>Tap the box to tear it open</span>
     </div>
     {flash && <div className="flash" aria-hidden="true" />}
   </div>;
 }
 
-export function Reveal({ onDone }: { onDone: () => void }) {
+export function Reveal({ onDone, footer }: { onDone: () => void; footer?: React.ReactNode }) {
   const p = useStore(s => s.pending)!, eq = useStore(s => s.equipped);
   const { w, h } = useViewport();
   const item = byId(p.itemId)!;
@@ -94,6 +94,7 @@ export function Reveal({ onDone }: { onDone: () => void }) {
       <button className="btn btn-dark" onClick={() => finish(true)}>{item.series === 'background' ? 'Use Now' : 'Equip Now'}</button>
       <button className="btn btn-light" onClick={() => finish(false)}>Maybe Later</button>
     </div>
+    {footer}
   </div></div>;
 }
 

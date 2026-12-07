@@ -186,6 +186,9 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .bbox-cube { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-34deg) rotateY(-38deg); }
 .bbox-face { position: absolute; display: block; user-select: none; -webkit-user-drag: none; }
 .bbox-front { left: 0; top: 0; width: 300px; height: 380px; transform: translateZ(85px); }
+.bbox-front img { display: block; width: 100%; height: 100%; }
+/* series sticker over the printed "Clothing series" (until each series has its own box art) */
+.bbox-sticker { position: absolute; right: 8px; top: 10px; padding: 5px 9px 4px; border-radius: 8px; background: var(--s); border: 2px solid var(--c); color: var(--d); font: 700 11px/1.05 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-align: center; transform: rotate(4deg); box-shadow: 0 2px 0 #0001; }
 .bbox-side { left: 215px; top: 0; width: 170px; height: 380px; transform: rotateY(90deg); filter: brightness(.97); }
 /* top of the box: back flap (0-62), tear strip (62-108), front flap (108-170), in the top face's own 300 x 170 coordinates */
 .bbox-topplane { left: 0; top: -85px; width: 300px; height: 170px; transform: rotateX(90deg); transform-style: preserve-3d; }
@@ -476,3 +479,51 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 }
 @keyframes sheetup { from { transform: translateY(100%) } }
 @keyframes sheetdown { to { transform: translateY(100%) } }
+
+/* ---------- accounts ---------- */
+.account-corner { position: absolute; top: 18px; right: 20px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.save-btn { font-weight: 600; gap: 8px; }
+.save-btn:hover { background: #FAF8F5; border-color: #DDD5C8; }
+.save-ps { font-size: 11px; color: var(--muted); }
+.avatar-btn { border: 0; background: none; padding: 0; border-radius: 50%; }
+.avatar-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.avatar { display: grid; place-items: center; border-radius: 50%; background: var(--primary-soft); color: var(--primary); border: 1px solid #C9D3F5; font-weight: 600; object-fit: cover; }
+.profile-menu { position: absolute; top: 46px; right: 0; width: 260px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; text-align: left; box-shadow: 0 24px 60px -24px #0005; animation: rise .18s ease-out; }
+.pm-head { display: flex; gap: 10px; align-items: center; }
+.pm-head b { display: block; font-size: 14px; }
+.pm-head small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.pm-status { font-size: 12px; color: #2F6E44; margin: 10px 0 8px; }
+.profile-menu button { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 10px 2px; font-size: 14px; }
+.profile-menu button.danger { color: #B42318; }
+.pm-fine { display: block; font-size: 11px; color: var(--muted); padding-top: 6px; }
+.signin { width: min(440px, 100%); }
+.signin h2 { font-size: 34px; }
+.signin-copy { color: var(--muted); margin: 10px 0 6px; }
+.signin-gift { display: flex; flex-direction: column; align-items: center; background: #FBF1D8; border-radius: 18px; padding: 6px 14px 12px; margin: 8px 0 14px; color: #7A5A10; text-align: center; font-size: 14px; }
+.signin-gift p { margin: 0; }
+.signin-box { display: grid; place-items: center; }
+.google-btn { gap: 10px; font-weight: 600; min-height: 50px; }
+.link-btn { display: block; margin: 10px auto 0; border: 0; background: none; color: var(--muted); font-size: 14px; padding: 6px 10px; }
+.fine { font-size: 11px; color: var(--muted); text-align: center; margin: 8px 0 0; }
+.fine a, .pm-fine { color: var(--muted); }
+.gift-modal { width: min(440px, 100%); }
+.gift-body { text-align: center; }
+.gift-body h2 { font-size: 36px; margin-top: 4px; }
+.gift-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.gift-actions .btn { min-width: 150px; }
+.btn-danger { background: #B42318; color: #fff; border: 1px solid #8F1C13; }
+.btn-danger:hover { background: #9C1E14; }
+.form-error { color: #B42318; font-size: 13px; }
+.gift-chip { margin-top: 14px; border: 1px solid #E0A82E; background: #FBF1D8; color: #7A5A10; border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; }
+.save-nudge { display: flex; align-items: center; gap: 14px; margin-top: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 10px 16px; max-width: 520px; text-align: left; font-size: 13px; color: var(--muted); }
+.save-nudge b { color: var(--ink); }
+.save-nudge .btn { flex: none; gap: 8px; min-height: 40px; padding: 8px 14px; font-size: 13px; }
+@media (max-width: 560px) {
+  .account-corner { top: 12px; right: 12px; }
+  .save-ps { font-size: 10px; }
+  .save-nudge { flex-direction: column; align-items: stretch; text-align: center; }
+  .signin h2 { font-size: 28px; }
+  .profile-menu { width: min(280px, calc(100vw - 24px)); }
+}
+.home-privacy { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); text-decoration: none; }
+.home-privacy:hover { text-decoration: underline; }

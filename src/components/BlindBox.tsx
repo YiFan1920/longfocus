@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import front from '../assets/box/front.webp';
 import side from '../assets/box/side.webp';
 import top from '../assets/box/top.webp';
+import { SERIES, type SeriesId } from '../engine/items';
 
 export const BOX_FRONT = front;
 
@@ -30,8 +31,8 @@ export type BoxMode = 'float' | 'idle' | 'shake' | 'open';
  * Drawn in the Figma frame's own 560 x 660 units, then scaled to `height`.
  *  float: gentle hover (onboarding) · idle: waits with a little wiggle · shake: about to burst · open: the lid flies off.
  */
-export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind box' }:
-  { height: number; mode: BoxMode; burst?: boolean; onClick?: () => void; label?: string }) {
+export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind box', series }:
+  { height: number; mode: BoxMode; burst?: boolean; onClick?: () => void; label?: string; series?: SeriesId }) {
   const k = height / 660;
   const inner = <div className="bbox-frame" style={{ transform: `scale(${k})` }}>
     {burst && <PixelBurst />}
@@ -40,7 +41,10 @@ export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind 
     <div className="bbox-scene">
       <div className="bbox-motion">
         <div className="bbox-cube">
-          <img className="bbox-face bbox-front" src={front} alt="" draggable={false} />
+          <div className="bbox-face bbox-front">
+            <img src={front} alt="" draggable={false} />
+            {series && series !== 'clothing' && <span className="bbox-sticker" style={{ '--c': SERIES[series].colour, '--d': SERIES[series].deep, '--s': SERIES[series].soft } as React.CSSProperties}>{SERIES[series].name}<br />series</span>}
+          </div>
           <img className="bbox-face bbox-side" src={side} alt="" draggable={false} />
           {/* The top: two flaps joined by the "LIFT HERE" tear strip. Tearing the strip lets the flaps swing open. */}
           <div className="bbox-face bbox-topplane">
