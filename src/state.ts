@@ -28,6 +28,7 @@ export interface State {
   pending: Reward | null;       // a finished session's blind box, waiting to be opened
   lastMinutes: number;
   history: { at: number; minutes: number; series: SeriesId; itemId: string | null }[];
+  giftBoxes: number;            // free blind boxes waiting to be opened (the welcome gift for signing in)
 }
 
 const KEY = 'longfocus:v1';
@@ -54,7 +55,9 @@ const fresh = (): State => ({
   pending: null,
   lastMinutes: 50,
   history: [],
+  giftBoxes: 0,
 });
+export const freshState = fresh;
 
 function load(): State {
   try {
@@ -87,6 +90,10 @@ export function useStore<T>(pick: (s: State) => T): T {
   return useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb); }, () => pick(state));
 }
 export function resetAll() { state = fresh(); save(); subs.forEach(f => f()); }
+/** Replace everything at once (used when loading progress from an account). */
+export function replaceState(next: State) { state = next; save(); subs.forEach(f => f()); }
+/** Listen for any change (used to save progress to the account). */
+export function subscribe(fn: () => void) { subs.add(fn); return () => { subs.delete(fn); }; }
 
 /** Testing helper: open the app with ?fast to make each study minute last one second. */
 export const MINUTE_MS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fast') ? 1000 : 60_000;

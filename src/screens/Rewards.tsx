@@ -5,6 +5,7 @@ import { GiftIcon, outfitOf } from '../components/pixel';
 import { BlindBox, useViewport, type BoxMode } from '../components/BlindBox';
 import { RewardCard } from '../components/RewardCard';
 import { PixelCorners } from '../components/PixelCorners';
+import { track } from '../cloud';
 
 const CONF = ['#F2A0B4', '#F6C94F', '#7CC08F', '#7EA3E0'];
 function Confetti() {
@@ -16,6 +17,7 @@ function Confetti() {
 export function completeSession() {
   const s = getState().session; if (!s) return;
   const item = rollBox(s.series, getState().owned);
+  track('session_completed', { minutes: s.minutes, series: s.series });
   setState(st => {
     st.session = null;
     st.pending = { series: s.series, itemId: item?.id ?? null, minutes: s.minutes };
@@ -50,6 +52,8 @@ export function BoxOpening({ onRevealed }: { onRevealed: () => void }) {
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, calm ? ms / 3 : ms));
     setPhase('shake');
     at(950, () => setPhase('open'));
+    const it = p.itemId ? byId(p.itemId) : null;
+    track('box_opened', { series: p.series, rarity: it?.rarity ?? null, item: p.itemId });
     at(2350, () => setFlash(true));
     at(2750, onRevealed);
   };

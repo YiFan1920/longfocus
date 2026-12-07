@@ -1,0 +1,113 @@
+// Accounts, cloud saves and usage tracking (Supabase).
+// Everything here is optional: without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY the app works exactly as before (browser-only saves, no tracking).
+import { createClient, type User } from '@supabase/supabase-js';
+import { useSyncExternalStore } from 'react';
+import { freshState, getState, replaceState, setState, subscribe, type State } from './state';
+
+const url = import.meta.env.VITE_SUPABASE_URL, key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+export const supabase = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+export const cloudEnabled = !!supabase;
+
+// ---------- who's signed in ----------
+interface AuthState { ready: boolean; user: User | null; syncing: boolean; lastSynced: number | null }
+let auth: AuthState = { ready: !supabase, user: null, syncing: false, lastSynced: null };
+const authSubs = new Set<() => void>();
+const setAuth = (p: Partial<AuthState>) => { auth = { ...auth, ...p }; authSubs.forEach(f => f()); };
+export function useAuth() {
+  return useSyncExternalStore(cb => { authSubs.add(cb); return () => { authSubs.delete(cb); }; }, () => auth);
+}
+
+// ---------- usage tracking (guests and signed-in people) ----------
+const DEVICE_KEY = 'longfocus:device';
+function deviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem(DEVICE_KEY, id); }
+    return id;
+  } catch { return crypto.randomUUID(); }
+}
+/** Record a usage event. Fire-and-forget: never blocks or breaks the app. */
+export function track(name: string, props: Record<string, unknown> = {}) {
+  if (!supabase) return;
+  void supabase.from('events').insert({ device_id: deviceId(), user_id: auth.user?.id ?? null, name, props }).then(() => {}, () => {});
+}
+
+// ---------- sign in / out / delete ----------
+export async function signInWithGoogle() {
+  if (!supabase) return;
+  await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+}
+export async function signOut() {
+  if (!supabase) return;
+  await flush();
+  track('sign_out');
+  await supabase.auth.signOut();
+  // Progress is safe in the account; this browser goes back to a fresh guest (who has already seen the onboarding).
+  replaceState({ ...freshState(), onboarded: true });
+}
+export async function deleteAccount() {
+  if (!supabase || !auth.user) return;
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw error;
+  track('account_deleted');
+  await supabase.auth.signOut();
+  replaceState({ ...freshState(), onboarded: true });
+}
+
+// ---------- cloud save ----------
+/** Bring browser progress and account progress together (first sign-in on a device, or a second device). */
+export function merge(local: State, cloud: State | null): State {
+  if (!cloud) return local;
+  const owned = Array.from(new Set([...cloud.owned, ...local.owned]));
+  const seen = new Set<number>();
+  const history = [...cloud.history, ...local.history].filter(h => (seen.has(h.at) ? false : (seen.add(h.at), true))).sort((a, b) => a.at - b.at);
+  return {
+    ...local, ...cloud,
+    owned, history,
+    session: local.session ?? cloud.session,
+    pending: local.pending ?? cloud.pending,
+    onboarded: local.onboarded || cloud.onboarded,
+    giftBoxes: Math.max(local.giftBoxes ?? 0, cloud.giftBoxes ?? 0),
+    version: Math.max(local.version, cloud.version),
+  };
+}
+
+let timer = 0;
+let unsub: (() => void) | null = null;
+async function push() {
+  if (!supabase || !auth.user) return;
+  setAuth({ syncing: true });
+  const { error } = await supabase.from('profiles').update({ state: getState(), updated_at: new Date().toISOString() }).eq('id', auth.user.id);
+  setAuth({ syncing: false, lastSynced: error ? auth.lastSynced : Date.now() });
+}
+async function flush() { if (timer) { clearTimeout(timer); timer = 0; await push(); } }
+
+async function startSync(user: User) {
+  if (!supabase) return;
+  const { data } = await supabase.from('profiles').select('state').eq('id', user.id).maybeSingle();
+  replaceState(merge(getState(), (data?.state as State | null) ?? null));
+  await push();
+  unsub?.();
+  unsub = subscribe(() => { clearTimeout(timer); timer = window.setTimeout(() => { timer = 0; void push(); }, 1500); });
+  // Welcome gift: a free Accessory blind box, once per account (the server keeps track).
+  const { data: gift } = await supabase.rpc('claim_welcome_gift');
+  if (gift === true) { setState(s => { s.giftBoxes = (s.giftBoxes ?? 0) + 1; }); track('welcome_gift'); }
+}
+
+/** Call once at start-up. */
+export function initCloud() {
+  track('app_open', { signedIn: false });
+  if (!supabase) return;
+  let syncedFor: string | null = null;
+  supabase.auth.onAuthStateChange((event, session) => {
+    const user = session?.user ?? null;
+    setAuth({ ready: true, user });
+    if (user && syncedFor !== user.id) {
+      syncedFor = user.id;
+      if (event === 'SIGNED_IN') track('sign_in');
+      setTimeout(() => void startSync(user), 0); // outside the auth callback, as Supabase recommends
+    }
+    if (!user) { syncedFor = null; unsub?.(); unsub = null; }
+  });
+  addEventListener('pagehide', () => { void flush(); });
+}

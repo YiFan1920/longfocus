@@ -13,5 +13,8 @@ import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource/fredoka/latin-600.css';
 import './styles.css';
 import App from './App';
+import { initCloud } from './cloud';
+
+initCloud();
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

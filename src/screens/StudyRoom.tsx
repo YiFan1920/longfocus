@@ -5,6 +5,7 @@ import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } fr
 import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
 import { Modal, useClosing } from './Modals';
+import { track } from '../cloud';
 import { AutoHeight } from '../components/AutoHeight';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 import { GlassTimer, TIMER_FONTS, useDigitScale } from '../components/TimerText';
@@ -131,7 +132,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <p style={{ color: 'var(--muted)' }}>You have {fmt(left)} to go. If you stop now, the {SERIES[session.series].box} stays locked. Biscuit will be right here next time.</p>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
         <button className="btn btn-light" onClick={closeEnd}>Keep studying</button>
-        <button className="btn btn-dark" onClick={() => { setState(s => { s.session = null; }); onQuit(); }}>End session</button>
+        <button className="btn btn-dark" onClick={() => { track('session_ended_early', { minutes: session.minutes, minutesLeft: Math.ceil(left / 60000) }); setState(s => { s.session = null; }); onQuit(); }}>End session</button>
       </div>
     </Modal>}
   </div>;
@@ -165,6 +166,7 @@ function TimerDrag({ offset, children }: { offset: { x: number; y: number }; chi
 }
 
 export function startSession(subject: string, minutes: number, series: SeriesId) {
+  track('session_started', { minutes, series, hasSubject: !!subject });
   setState(s => { s.session = { subject, minutes, series, startedAt: Date.now(), pausedAt: null, pausedMs: 0 }; s.lastMinutes = minutes; });
 }
 export const hasSession = () => !!getState().session;
