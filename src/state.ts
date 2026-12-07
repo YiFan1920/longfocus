@@ -34,11 +34,11 @@ export interface State {
 const KEY = 'longfocus:v1';
 const starter = ITEMS.filter(i => i.starter).map(i => i.id);
 const unlocks = () => TESTING_UNLOCKS.filter(id => byId(id));
-const VERSION = 3;
+const VERSION = 4;
 
 // TESTING ONLY: extra items everyone owns until sign-in arrives. Empty this list to turn it off.
 // When sign-in lands: give new users a welcome gift (one free blind box) instead. See README 'To do when sign-in is added'.
-export const TESTING_UNLOCKS = ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat', 'chestnut', 'cream', 'piebald', 'grey-dapple', 'bus-stop', 'twilight'];
+export const TESTING_UNLOCKS = ['chestnut', 'cream', 'piebald', 'grey-dapple', 'bus-stop', 'twilight'];
 export const TESTING = true;   // shows the 'Finish now' test button in the study room
 const fresh = (): State => ({
   version: VERSION,
@@ -59,6 +59,17 @@ const fresh = (): State => ({
 });
 export const freshState = fresh;
 
+// Accessories handed out for testing before v4. Everyone now starts with none: their first Accessory Blind Box gives the first one.
+const OLD_TEST_ACCESSORIES = ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat'];
+/** Take back the old free test accessories from a save made before v4 (keeps any that were actually won from a box). */
+export function dropTestAccessories(s: State): State {
+  if ((s.version ?? 1) >= 4) return s;
+  const won = new Set(s.history.map(h => h.itemId));
+  const owned = s.owned.filter(id => !OLD_TEST_ACCESSORIES.includes(id) || won.has(id));
+  const accessory = s.equipped.accessory && owned.includes(s.equipped.accessory) ? s.equipped.accessory : null;
+  return { ...s, owned, equipped: { ...s.equipped, accessory } };
+}
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
@@ -69,6 +80,7 @@ function load(): State {
     // Saves from before the plain background existed: start them on plain white too.
     if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
     s.owned = Array.from(new Set([...s.owned, ...unlocks()]));
+    Object.assign(s, dropTestAccessories(s));
     s.timer = { ...fresh().timer, ...s.timer };
     if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';
     s.version = VERSION;

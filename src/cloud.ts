@@ -2,7 +2,7 @@
 // Everything here is optional: without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY the app works exactly as before (browser-only saves, no tracking).
 import { createClient, type User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { freshState, getState, replaceState, setState, subscribe, type State } from './state';
+import { dropTestAccessories, freshState, getState, replaceState, setState, subscribe, type State } from './state';
 
 // The project URL and publishable key are public by design (the database rules in supabase/schema.sql keep data safe).
 // Accept the address in any form people copy it in (e.g. ".../rest/v1/"): Supabase needs just the project root.
@@ -63,6 +63,7 @@ export async function deleteAccount() {
 /** Bring browser progress and account progress together (first sign-in on a device, or a second device). */
 export function merge(local: State, cloud: State | null): State {
   if (!cloud) return local;
+  cloud = dropTestAccessories(cloud);
   const owned = Array.from(new Set([...cloud.owned, ...local.owned]));
   const seen = new Set<number>();
   const history = [...cloud.history, ...local.history].filter(h => (seen.has(h.at) ? false : (seen.add(h.at), true))).sort((a, b) => a.at - b.at);

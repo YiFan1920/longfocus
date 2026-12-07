@@ -182,7 +182,7 @@ export function Customize({ onClose: done }: { onClose: () => void }) {
       {list.length ? <div className="grid">{list.map(it => {
         const on = eq[it.series as 'clothing' | 'accessory'] === it.id;
         return <button key={it.id} className={'tile' + (on ? ' on' : '')} onClick={() => toggle(it)} aria-pressed={on}>{on && <span className="tick">✓</span>}<ItemArt item={it} size={52} />{it.name}</button>;
-      })}</div> : <div className="empty">Nothing here yet. Finish a {SERIES[tab].minutes}-minute session to earn a {SERIES[tab].box} and unbox your first {tab === 'clothing' ? 'outfit' : 'accessory'}.</div>}
+      })}</div> : <div className="empty">Nothing here yet. Finish a {SERIES[tab].minutes}-minute session to earn {/^[AEIOU]/.test(SERIES[tab].box) ? 'an' : 'a'} {SERIES[tab].box} and unbox your first {tab === 'clothing' ? 'outfit' : 'accessory'}.</div>}
       <div className="foot"><button className="btn btn-dark" onClick={onClose} style={{ minWidth: 160 }}>Done</button></div>
     </div>
   </Modal>;
