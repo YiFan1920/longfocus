@@ -34,11 +34,11 @@ export interface State {
 const KEY = 'longfocus:v1';
 const starter = ITEMS.filter(i => i.starter).map(i => i.id);
 const unlocks = () => TESTING_UNLOCKS.filter(id => byId(id));
-const VERSION = 4;
+const VERSION = 5;
 
 // TESTING ONLY: extra items everyone owns until sign-in arrives. Empty this list to turn it off.
 // When sign-in lands: give new users a welcome gift (one free blind box) instead. See README 'To do when sign-in is added'.
-export const TESTING_UNLOCKS = ['chestnut', 'cream', 'piebald', 'grey-dapple', 'bus-stop', 'twilight'];
+export const TESTING_UNLOCKS = ['chestnut', 'cream', 'piebald', 'grey-dapple'];
 export const TESTING = true;   // shows the 'Finish now' test button in the study room
 const fresh = (): State => ({
   version: VERSION,
@@ -59,15 +59,19 @@ const fresh = (): State => ({
 });
 export const freshState = fresh;
 
-// Accessories handed out for testing before v4. Everyone now starts with none: their first Accessory Blind Box gives the first one.
-const OLD_TEST_ACCESSORIES = ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat'];
-/** Take back the old free test accessories from a save made before v4 (keeps any that were actually won from a box). */
-export function dropTestAccessories(s: State): State {
-  if ((s.version ?? 1) >= 4) return s;
+// Items handed out for testing in older saves. Everyone now starts with no accessories (v4) and only the Grand Library scene (v5):
+// the rest come from blind boxes.
+const OLD_TEST_GRANTS: [number, string[]][] = [[4, ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat']], [5, ['bus-stop', 'twilight']]];
+/** Take back the old free test items from a save made before they were removed (keeps any that were actually won from a box). */
+export function dropTestGrants(s: State): State {
+  const v = s.version ?? 1;
+  const drop = OLD_TEST_GRANTS.filter(([since]) => v < since).flatMap(([, ids]) => ids);
+  if (!drop.length) return s;
   const won = new Set(s.history.map(h => h.itemId));
-  const owned = s.owned.filter(id => !OLD_TEST_ACCESSORIES.includes(id) || won.has(id));
+  const owned = s.owned.filter(id => !drop.includes(id) || won.has(id));
   const accessory = s.equipped.accessory && owned.includes(s.equipped.accessory) ? s.equipped.accessory : null;
-  return { ...s, owned, equipped: { ...s.equipped, accessory } };
+  const background = owned.includes(s.equipped.background) ? s.equipped.background : 'plain';
+  return { ...s, owned, equipped: { ...s.equipped, accessory, background } };
 }
 
 function load(): State {
@@ -80,7 +84,7 @@ function load(): State {
     // Saves from before the plain background existed: start them on plain white too.
     if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
     s.owned = Array.from(new Set([...s.owned, ...unlocks()]));
-    Object.assign(s, dropTestAccessories(s));
+    Object.assign(s, dropTestGrants(s));
     s.timer = { ...fresh().timer, ...s.timer };
     if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';
     s.version = VERSION;

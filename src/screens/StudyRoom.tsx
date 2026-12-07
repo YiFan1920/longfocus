@@ -18,6 +18,8 @@ const TIMER_COLOURS = [
 const mins = (ms: number) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
 const fmt = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
 
+const LockIcon = () => <svg width="11" height="13" viewBox="0 0 8 10" shapeRendering="crispEdges" fill="currentColor"><path d="M2 0h4v1H2zM1 1h1v3H1zM6 1h1v3H6zM0 4h8v6H0z" /><path d="M3 6h2v2H3z" fill="#1F1C19" /></svg>;
+
 export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: () => void }) {
   const session = useStore(s => s.session)!, eq = useStore(s => s.equipped), roomColour = useStore(s => s.roomColour), tipSeen = useStore(s => s.studyTipSeen), stillScene = useStore(s => s.stillScene), petSeen = useStore(s => s.petTipSeen), tstyle = useStore(s => s.timer), goals = useStore(s => s.goals), owned = useStore(s => s.owned);
   const [now, setNow] = useState(Date.now());
@@ -37,8 +39,11 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   const togglePause = () => setState(s => {
     const ss = s.session!; if (ss.pausedAt === null) ss.pausedAt = Date.now(); else { ss.pausedMs += Date.now() - ss.pausedAt; ss.pausedAt = null; }
   });
-  const bgs = seriesItems('background').filter(i => owned.includes(i.id) && i.scene !== 'plain');
-  const allScenes = seriesItems('background').filter(i => i.scene !== 'plain').length;
+  const scenes = seriesItems('background').filter(i => i.scene !== 'plain');
+  const bgs = scenes.filter(i => owned.includes(i.id));
+  const allScenes = scenes.length;
+  const [lockTip, setLockTip] = useState<string | null>(null);   // which locked scene's "how to get it" tooltip is showing
+  useEffect(() => { if (!lockTip) return; const t = setTimeout(() => setLockTip(null), 3200); return () => clearTimeout(t); }, [lockTip]);
   // First-visit tip: one bubble under the three buttons, with a little pointer up to each of them.
   const showTip = !tipSeen && !panel;
   const toolsRef = useRef<HTMLDivElement>(null);
@@ -97,10 +102,17 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
         return <button key={c.id} className={'swatch' + (on ? ' on' : '')} style={{ background: c.hex }} title={c.name} aria-label={c.name} aria-pressed={on}
           onClick={() => setState(s => { s.equipped.background = 'plain'; s.roomColour = c.id; })} />;
       })}</div>
-      <div className="label" style={{ margin: '16px 0 0' }}>Your scenes <small>{bgs.length}</small></div>
-      <div className="bg-grid">{bgs.map(b => <button key={b.id} className={'bg-tile' + (eq.background === b.id ? ' on' : '')} onClick={() => setState(s => { s.equipped.background = b.id; })} aria-pressed={eq.background === b.id}>
-        {eq.background === b.id && <span className="tick">✓</span>}
-        <img src={THUMBS[b.scene!]} alt="" /><span>{b.name}<small>{eq.background === b.id ? 'In use' : 'Tap to use'}</small></span></button>)}</div>
+      <div className="label" style={{ margin: '16px 0 0' }}>Scenes <small>{bgs.length} of {allScenes}</small></div>
+      <div className="bg-grid">{scenes.map(b => {
+        const have = owned.includes(b.id), on = eq.background === b.id;
+        if (!have) return <button key={b.id} className="bg-tile locked" aria-label={`${b.name} (locked)`} onClick={() => setLockTip(lockTip === b.id ? null : b.id)}>
+          <span className="lock-badge" aria-hidden="true"><LockIcon /></span>
+          {lockTip === b.id && <span className="lock-tip" role="status">Finish a {SERIES.background.minutes}-min session to win it from a Background Blind Box</span>}
+          <img src={THUMBS[b.scene!]} alt="" /><span>{b.name}<small>Locked</small></span></button>;
+        return <button key={b.id} className={'bg-tile' + (on ? ' on' : '')} onClick={() => setState(s => { s.equipped.background = b.id; })} aria-pressed={on}>
+          {on && <span className="tick">✓</span>}
+          <img src={THUMBS[b.scene!]} alt="" /><span>{b.name}<small>{on ? 'In use' : 'Tap to use'}</small></span></button>;
+      })}</div>
       {!plain && <label className="toggle-row"><span>Still scene<small>Freeze the room's animation. Biscuit keeps moving.</small></span>
         <input type="checkbox" role="switch" checked={stillScene} onChange={e => setState(s => { s.stillScene = e.target.checked; })} /></label>}
       {bgs.length < allScenes && <div className="bg-note"><GiftIcon series="background" size={20} />More scenes come from 120-min blind boxes. Finish a long study session to earn one.</div>}
