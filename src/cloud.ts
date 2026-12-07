@@ -5,8 +5,9 @@ import { useSyncExternalStore } from 'react';
 import { freshState, getState, replaceState, setState, subscribe, type State } from './state';
 
 // The project URL and publishable key are public by design (the database rules in supabase/schema.sql keep data safe).
-const url = import.meta.env.VITE_SUPABASE_URL || 'https://qsqsgfneorioqaitxlvf.supabase.co';
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_g-mNheBQafkjYeAC30uWyA_2pFCiWrs';
+// Accept the address in any form people copy it in (e.g. ".../rest/v1/"): Supabase needs just the project root.
+const url = (import.meta.env.VITE_SUPABASE_URL || 'https://qsqsgfneorioqaitxlvf.supabase.co').trim().replace(/\/+$/, '').replace(/\/(rest|auth)\/v1$/, '');
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_g-mNheBQafkjYeAC30uWyA_2pFCiWrs').trim();
 // Off when running locally (so testing doesn't count as real usage); add ?cloud to the address to switch it on.
 const local = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !new URLSearchParams(location.search).has('cloud');
 export const supabase = url && key && !local ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
