@@ -1,6 +1,6 @@
 // Accounts, cloud saves and usage tracking (Supabase).
 // Everything here is optional: without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY the app works exactly as before (browser-only saves, no tracking).
-import { createClient, type User } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
 import { dropTestGrants, freshState, getState, replaceState, setState, subscribe, type State } from './state';
 
@@ -10,12 +10,16 @@ const url = (import.meta.env.VITE_SUPABASE_URL || 'https://qsqsgfneorioqaitxlvf.
 const key = (import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_g-mNheBQafkjYeAC30uWyA_2pFCiWrs').trim();
 // Off when running locally (so testing doesn't count as real usage); add ?cloud to the address to switch it on.
 const local = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !new URLSearchParams(location.search).has('cloud');
-export const supabase = url && key && !local ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
-export const cloudEnabled = !!supabase;
+export const cloudEnabled = !!(url && key && !local);
+// Supabase's library is large, so it loads in the background once the app is already on screen.
+let supabase: SupabaseClient | null = null;
+const client: Promise<SupabaseClient | null> = cloudEnabled
+  ? import('@supabase/supabase-js').then(m => (supabase = m.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }))).catch(() => null)
+  : Promise.resolve(null);
 
 // ---------- who's signed in ----------
 interface AuthState { ready: boolean; user: User | null; syncing: boolean; lastSynced: number | null }
-let auth: AuthState = { ready: !supabase, user: null, syncing: false, lastSynced: null };
+let auth: AuthState = { ready: !cloudEnabled, user: null, syncing: false, lastSynced: null };
 const authSubs = new Set<() => void>();
 const setAuth = (p: Partial<AuthState>) => { auth = { ...auth, ...p }; authSubs.forEach(f => f()); };
 export function useAuth() {
@@ -33,14 +37,15 @@ function deviceId() {
 }
 /** Record a usage event. Fire-and-forget: never blocks or breaks the app. */
 export function track(name: string, props: Record<string, unknown> = {}) {
-  if (!supabase) return;
-  void supabase.from('events').insert({ device_id: deviceId(), user_id: auth.user?.id ?? null, name, props }).then(() => {}, () => {});
+  if (!cloudEnabled) return;
+  const row = { device_id: deviceId(), user_id: auth.user?.id ?? null, name, props };
+  void client.then(c => c?.from('events').insert(row)).then(() => {}, () => {});
 }
 
 // ---------- sign in / out / delete ----------
 export async function signInWithGoogle() {
-  if (!supabase) return;
-  await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  const c = await client; if (!c) return;
+  await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
 }
 export async function signOut() {
   if (!supabase) return;
@@ -103,9 +108,13 @@ async function startSync(user: User) {
 /** Call once at start-up. */
 export function initCloud() {
   track('app_open', { signedIn: false });
-  if (!supabase) return;
+  if (!cloudEnabled) return;
+  void client.then(c => { if (c) listen(c); else setAuth({ ready: true }); });
+  addEventListener('pagehide', () => { void flush(); });
+}
+function listen(c: SupabaseClient) {
   let syncedFor: string | null = null;
-  supabase.auth.onAuthStateChange((event, session) => {
+  c.auth.onAuthStateChange((event, session) => {
     const user = session?.user ?? null;
     setAuth({ ready: true, user });
     if (user && syncedFor !== user.id) {
@@ -115,5 +124,4 @@ export function initCloud() {
     }
     if (!user) { syncedFor = null; unsub?.(); unsub = null; }
   });
-  addEventListener('pagehide', () => { void flush(); });
 }

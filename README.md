@@ -49,12 +49,11 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 3. Add a thumbnail for the pickers to `THUMBS` in `src/scenes/images.ts`.
 
 ## Deploying
-Pushing to `main` builds the site and publishes it with GitHub Pages (see `.github/workflows/deploy.yml`). In the repo's Settings → Pages, set the source to **GitHub Actions** once.
+The live site is **https://longfocus.vercel.app** (Vercel builds every push to `main`).
+The old GitHub Pages address now only redirects there, carrying over any progress saved on it (`.github/workflows/deploy.yml` publishes `redirect/`).
 
-## To do when sign-in is added
-
-- **Welcome gift:** give every new user a free blind box so they can open their first one straight away.
-- Remove the testing extras in `src/state.ts`: set `TESTING` to false and empty `TESTING_UNLOCKS`.
+## Testing
+Run `npm run dev` for the local test tools: "Test · Finish now", "Test · Show tips again", and `?fast` (each study minute lasts one second). They never appear on the live site.
 
 ## Figma to-do (paused: Figma's Starter plan limit on assistant edits)
 

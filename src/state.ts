@@ -34,13 +34,10 @@ export interface State {
 
 const KEY = 'longfocus:v1';
 const starter = ITEMS.filter(i => i.starter).map(i => i.id);
-const unlocks = () => TESTING_UNLOCKS.filter(id => byId(id));
-const VERSION = 5;
+const VERSION = 6;
 
-// TESTING ONLY: extra items everyone owns until sign-in arrives. Empty this list to turn it off.
-// When sign-in lands: give new users a welcome gift (one free blind box) instead. See README 'To do when sign-in is added'.
-export const TESTING_UNLOCKS = ['chestnut', 'cream', 'piebald', 'grey-dapple'];
-export const TESTING = true;   // shows the 'Finish now' test button in the study room
+// Test tools (the 'Finish now' button, ?fast) only exist when running the app locally with `npm run dev`, never on the live site.
+export const TESTING = import.meta.env.DEV;
 const fresh = (): State => ({
   version: VERSION,
   onboarded: false,
@@ -49,7 +46,7 @@ const fresh = (): State => ({
   stillScene: false,
   petTipSeen: false,
   timer: { font: 'pixel', colour: 'auto', showSeconds: true, offset: { x: 0, y: 0 } },
-  owned: [...starter, ...unlocks()],
+  owned: [...starter],
   equipped: { fur: 'black-tan', clothing: null, accessory: null, background: 'plain' },
   goals: [],
   session: null,
@@ -61,9 +58,9 @@ const fresh = (): State => ({
 });
 export const freshState = fresh;
 
-// Items handed out for testing in older saves. Everyone now starts with no accessories (v4) and only the Grand Library scene (v5):
-// the rest come from blind boxes.
-const OLD_TEST_GRANTS: [number, string[]][] = [[4, ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat']], [5, ['bus-stop', 'twilight']]];
+// Items handed out for testing in older saves. Everyone now starts with no accessories (v4), only the Grand Library scene (v5)
+// and only the Black & Tan fur (v6): the rest come from blind boxes.
+const OLD_TEST_GRANTS: [number, string[]][] = [[4, ['christmas-hat', 'strawberry-hat', 'red-bow', 'wizard-hat']], [5, ['bus-stop', 'twilight']], [6, ['chestnut', 'cream', 'piebald', 'grey-dapple']]];
 /** Take back the old free test items from a save made before they were removed (keeps any that were actually won from a box). */
 export function dropTestGrants(s: State): State {
   const v = s.version ?? 1;
@@ -73,29 +70,53 @@ export function dropTestGrants(s: State): State {
   const owned = s.owned.filter(id => !drop.includes(id) || won.has(id));
   const accessory = s.equipped.accessory && owned.includes(s.equipped.accessory) ? s.equipped.accessory : null;
   const background = owned.includes(s.equipped.background) ? s.equipped.background : 'plain';
-  return { ...s, owned, equipped: { ...s.equipped, accessory, background } };
+  const fur = owned.includes(s.equipped.fur) ? s.equipped.fur : 'black-tan';
+  return { ...s, owned, equipped: { ...s.equipped, accessory, background, fur } };
 }
 
+/** Bring any saved progress (however old) up to date. */
+function normalize(saved: Partial<State> & { version?: number }): State {
+  const s = { ...fresh(), ...saved, version: saved.version ?? 1 } as State;
+  s.owned = Array.from(new Set([...starter, ...(s.owned ?? []).filter(id => byId(id))]));
+  s.history = Array.isArray(s.history) ? s.history : [];
+  // Saves from before the plain background existed: start them on plain white too.
+  if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
+  Object.assign(s, dropTestGrants(s));
+  s.timer = { ...fresh().timer, ...s.timer };
+  s.sound = { ...fresh().sound, ...s.sound };
+  if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';
+  s.version = VERSION;
+  return s;
+}
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return fresh();
-    const saved = JSON.parse(raw);
-    const s = { ...fresh(), ...saved, version: saved.version ?? 1 } as State;
-    s.owned = Array.from(new Set([...starter, ...s.owned.filter(id => byId(id))]));
-    // Saves from before the plain background existed: start them on plain white too.
-    if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
-    s.owned = Array.from(new Set([...s.owned, ...unlocks()]));
-    Object.assign(s, dropTestGrants(s));
-    s.timer = { ...fresh().timer, ...s.timer };
-    s.sound = { ...fresh().sound, ...s.sound };
-    if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';
-    s.version = VERSION;
+    let s = raw ? normalize(JSON.parse(raw)) : fresh();
+    s = importMovedProgress(s);
     return s;
   } catch { return fresh(); }
 }
 
+/** Progress carried over from the old GitHub Pages address (it redirects here with the save in the address's #). */
+function importMovedProgress(s: State): State {
+  try {
+    const m = location.hash.match(/^#lf-import=([A-Za-z0-9_-]+)$/);
+    if (!m) return s;
+    history.replaceState(null, '', location.pathname + location.search);
+    const json = decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))));
+    const old = normalize(JSON.parse(json));
+    const fresh_ = s.history.length === 0 && !s.session && s.owned.length <= starter.length;
+    if (fresh_) return { ...old, onboarded: true };
+    // Both have progress: keep everything from both.
+    const seen = new Set<number>();
+    return { ...s, owned: Array.from(new Set([...s.owned, ...old.owned])),
+      history: [...s.history, ...old.history].filter(h => (seen.has(h.at) ? false : (seen.add(h.at), true))).sort((a, b) => a.at - b.at),
+      giftBoxes: Math.max(s.giftBoxes ?? 0, old.giftBoxes ?? 0), onboarded: true };
+  } catch { return s; }
+}
+
 let state = load();
+if (typeof window !== 'undefined') save();   // keep any carried-over progress
 const subs = new Set<() => void>();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: keep going in memory */ } }
 
@@ -114,8 +135,8 @@ export function replaceState(next: State) { state = next; save(); subs.forEach(f
 /** Listen for any change (used to save progress to the account). */
 export function subscribe(fn: () => void) { subs.add(fn); return () => { subs.delete(fn); }; }
 
-/** Testing helper: open the app with ?fast to make each study minute last one second. */
-export const MINUTE_MS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fast') ? 1000 : 60_000;
+/** Testing helper (local dev only): open the app with ?fast to make each study minute last one second. */
+export const MINUTE_MS = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('fast') ? 1000 : 60_000;
 
 export function remainingMs(s: Session, now = Date.now()) {
   const elapsed = (s.pausedAt ?? now) - s.startedAt - s.pausedMs;
