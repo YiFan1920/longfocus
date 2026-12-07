@@ -21,8 +21,8 @@ const X0 = 500, Y0 = 340, S = 10;
 /** On tall, narrow screens (phones) the room is cropped; slide the view so Biscuit and his book stay in frame. */
 const panX = (w: number, h: number) => (w / h < 0.8 ? 0.535 : 0.5);
 
-export function SceneStage({ scene, outfit, anim, onPet, paused = false, still = false, hint, glow = false }:
-  { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean; still?: boolean; hint?: string; glow?: boolean }) {
+export function SceneStage({ scene, outfit, anim, onPet, paused = false, still = false, hint, glow = false, clock }:
+  { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean; still?: boolean; hint?: string; glow?: boolean; clock?: { current: { t: number; moving: boolean } } }) {
   const ref = useRef<HTMLCanvasElement>(null);
   // How the 1440 x 900 stage maps onto the screen. Scenes fill the screen (cover). Plain colours have nothing to fill,
   // so on narrow screens the stage shrinks until Biscuit and his book fit across the width.
@@ -59,7 +59,7 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false, still =
       let last = performance.now();
       setLoaded(scene);
       const frame = (now: number) => {
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
         ctx.clearRect(0, 0, 1440, 900);
         if (glowRef.current) { // soft light behind Biscuit so he reads on dark colours
           const g = ctx.createRadialGradient(X0 + 200, Y0 + 110, 20, X0 + 200, Y0 + 110, 330);
@@ -85,9 +85,10 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false, still =
       let last = performance.now(), T = 0;
       setLoaded(scene);
       const frame = (now: number) => {
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
         // "Still scene" (or the device's reduced-motion setting) freezes the room; Biscuit keeps moving.
         const move = !calm && !stillRef.current; if (move) T += dt;
+        if (clock) clock.current = { t: T, moving: move };   // the study room's sounds follow the scene's clock
         sc.renderLow(FR, T, move ? dt : 0, !move); lctx.putImageData(img, 0, 0);
         ctx.imageSmoothingEnabled = false; ctx.drawImage(low, 0, 0, 1440, 900);
         sc.drawBroad(ctx, T);

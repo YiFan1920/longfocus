@@ -35,6 +35,12 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 - Series & odds open only from **See full list** in the pre-study setup.
 - Biscuit always sits on the shared seat line: drawn at 10 screen pixels per sprite pixel from (500, 340) on the 1440 x 900 stage, so every background must put its seat there.
 
+### Music and room sounds
+- `src/audio.ts` plays each scene's song plus its room sounds (Web Audio). Files live in `public/audio/`: `<scene>_song.mp3`, `<scene>_bed.mp3` (a 90 s loop with 2 s of wrap-around tail, overlap-looped so it never clicks) and timed sounds such as `busstop_train.mp3` that play exactly when the scene shows the train or the vending machine visitor.
+- Songs: Midnight Stacks (library, "Lofi Midnight Club" by Alex Morgan), Last Bus Blossoms (bus stop, "Lofi Cocktail Bar" by Alex Morgan), Golden Hour Window (twilight, "Beautiful Lofi" by ZephiraMusic). Plain colour rooms are quiet.
+- Rule for room sounds: never louder than the music (bed about 15-17 dB under it; no moment within 8 dB of it).
+- The Background pop-up has two toggles: ♪ music and ≋ room sounds (saved in `state.sound`).
+
 ### Adding a background
 1. Make the scene module in `src/scenes/` exporting `create()` (see the existing three), and add any pre-rendered room picture to `src/scenes/images.ts`.
 2. Add a loader in `src/components/SceneStage.tsx` and an item in `src/engine/items.ts` (series `background`).
@@ -54,5 +60,6 @@ Pushing to `main` builds the site and publishes it with GitHub Pages (see `.gith
 - Check the pet bubble placement on "04e · Study Room – First visit".
 - Study room top bar: the timer button now reads "◷ Timer" (not "50 min"), and the first-visit tip reads "customise your study session here", sitting under all three buttons with a pointer to each (and a thin outline on the three buttons).
 - Background popover: show every scene; ones not won yet are greyed with a lock badge, and tapping one shows a dark tooltip ("Finish a 120-min session to win it from a Background Blind Box"). Label reads "Scenes 1 of 3". New players own only The Grand Library (plus the free plain colours).
+- Background pop-up header: ♪ music and ≋ room-sound toggle buttons next to the ×, plus a "now playing" line (e.g. "♪ Last Bus Blossoms · with room sounds"); a dashed lilac note "Stay tuned, more backgrounds coming real soon!" here, in pre-study (120 min) and in the Background odds list.
 - Add the account screens: home "Save your progress" + PS, sign-in pop-up with the wiggling Accessory box, welcome gift pop-up, profile menu, delete-account confirm, and the save nudge under the reward card.
 - Add section "08 · Phone (390 × 844)" with 12 screens built from the Design System page components: home, onboarding 1 and 2, pre-study sheet, study room (first visit), timer sheet, background sheet, goals sheet, You did it, box opening, reveal, customize sheet.

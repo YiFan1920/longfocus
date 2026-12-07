@@ -28,6 +28,7 @@ export interface State {
   pending: Reward | null;       // a finished session's blind box, waiting to be opened
   lastMinutes: number;
   history: { at: number; minutes: number; series: SeriesId; itemId: string | null }[];
+  sound: { music: boolean; ambience: boolean };   // study room music and the scene's background sounds
   giftBoxes: number;            // free blind boxes waiting to be opened (the welcome gift for signing in)
 }
 
@@ -56,6 +57,7 @@ const fresh = (): State => ({
   lastMinutes: 50,
   history: [],
   giftBoxes: 0,
+  sound: { music: true, ambience: true },
 });
 export const freshState = fresh;
 
@@ -86,6 +88,7 @@ function load(): State {
     s.owned = Array.from(new Set([...s.owned, ...unlocks()]));
     Object.assign(s, dropTestGrants(s));
     s.timer = { ...fresh().timer, ...s.timer };
+    s.sound = { ...fresh().sound, ...s.sound };
     if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';
     s.version = VERSION;
     return s;

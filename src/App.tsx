@@ -3,6 +3,7 @@ import { SERIES, type SeriesId } from './engine/items';
 import { getState, setState, useStore } from './state';
 import { BiscuitCanvas, GiftIcon, outfitOf } from './components/pixel';
 import { Customize, OddsModal, Onboarding, PreStudy } from './screens/Modals';
+import { unlockAudio } from './audio';
 import { StudyRoom, startSession } from './screens/StudyRoom';
 import { PixelCursor } from './components/PixelCursor';
 import { BoxOpening, Reveal, SessionComplete, completeSession } from './screens/Rewards';
@@ -62,7 +63,7 @@ export default function App() {
     {body}
     {base === 'onboarding' && <Onboarding onDone={() => { setSheet(afterOnboarding); setAfterOnboarding(null); }} />}
     {base === 'customize' && <Customize onClose={() => setSheet(null)} />}
-    {base === 'prestudy' && <PreStudy onClose={() => setSheet(null)} onSeries={openOdds} onStart={(subj, min, series) => { startSession(subj, min, series); setSheet(null); setScreen('study'); }} />}
+    {base === 'prestudy' && <PreStudy onClose={() => setSheet(null)} onSeries={openOdds} onStart={(subj, min, series) => { unlockAudio(); startSession(subj, min, series); setSheet(null); setScreen('study'); }} />}
     {signin && <SignInSheet reason={signin} onClose={() => setSignin(null)} />}
     {gift && gifts > 0 && <WelcomeGift onClose={() => setGift(false)} onOpen={() => setScreen('opening')} />}
     {sheet && typeof sheet === 'object' && <OddsModal initial={sheet.odds} stacked={!!sheet.back} onClose={() => setSheet(sheet.back)} />}

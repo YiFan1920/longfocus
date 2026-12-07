@@ -6,6 +6,7 @@ import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
 import { Modal, MoreScenesSoon, useClosing } from './Modals';
 import { track } from '../cloud';
+import { SCENE_SOUND, followScene, setSound, stopSound, unlockAudio } from '../audio';
 import { AutoHeight } from '../components/AutoHeight';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 import { GlassTimer, TIMER_FONTS, useDigitScale } from '../components/TimerText';
@@ -18,6 +19,12 @@ const TIMER_COLOURS = [
 const mins = (ms: number) => `${Math.max(1, Math.ceil(ms / 60000))} min`;
 const fmt = (ms: number) => { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
 
+const MusicIcon = ({ off, small }: { off?: boolean; small?: boolean }) => <svg width={small ? 12 : 16} height={small ? 12 : 16} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+  <path d="M6 2h8v2H8v7.2A2.6 2.6 0 1 1 6 8.8z" opacity={off ? 0.45 : 1} /><path d="M12 4h2v5.2A2.6 2.6 0 1 1 12 6.8z" opacity={off ? 0.45 : 1} />
+  {off && <path d="M2 2.6 3.4 1.2l11.4 11.4-1.4 1.4z" />}</svg>;
+const WavesIcon = ({ off }: { off?: boolean }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+  <g opacity={off ? 0.45 : 1}><path d="M2 5.5c2-2 4 2 6 0s4 2 6 0" /><path d="M2 10.5c2-2 4 2 6 0s4 2 6 0" /></g>
+  {off && <path d="M2.5 2.5 13.5 13.5" />}</svg>;
 const LockIcon = () => <svg width="11" height="13" viewBox="0 0 8 10" shapeRendering="crispEdges" fill="currentColor"><path d="M2 0h4v1H2zM1 1h1v3H1zM6 1h1v3H6zM0 4h8v6H0z" /><path d="M3 6h2v2H3z" fill="#1F1C19" /></svg>;
 
 export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: () => void }) {
@@ -62,9 +69,19 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   const plain = scene === 'plain';
   const colour = colourOf(roomColour), dark = plain && !!colour.dark;
   const anim = paused ? 'Sit (puppy eyes)' : 'Studying';
+  // ---------- music + scene sounds: play while studying, fade on pause, crossfade between scenes ----------
+  const sound = useStore(s => s.sound);
+  const clock = useRef({ t: 0, moving: true });
+  useEffect(() => followScene(() => clock.current), []);
+  useEffect(() => { setSound({ scene, playing: !paused, music: sound.music, ambience: sound.ambience }); }, [scene, paused, sound.music, sound.ambience]);
+  useEffect(() => () => stopSound(), []);
+  useEffect(() => {   // after a reload, browsers wait for a first tap before allowing sound
+    const tap = () => unlockAudio(); addEventListener('pointerdown', tap); return () => removeEventListener('pointerdown', tap);
+  }, []);
+  const tune = SCENE_SOUND[scene];
 
   return <div className={'room' + (plain ? (dark ? ' light dark' : ' light') : '')} style={plain ? { background: colour.hex } : undefined}>
-    <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} glow={dark}
+    <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} glow={dark} clock={clock}
       hint={petSeen ? undefined : 'click me to pet'} onPet={() => { if (!petSeen) setState(s => { s.petTipSeen = true; }); }} />
     <div className="topbar">
       <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -95,7 +112,18 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
 
     {panel === 'bg' && <AutoHeight className="popover">
       <div className="pop-head"><div><div className="eyebrow">Study background</div><h3>Change your scene</h3></div>
-        <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button></div>
+        <div className="pop-tools">
+          {tune && <>
+            <button className={'snd-btn' + (sound.music ? ' on' : '')} aria-pressed={sound.music} title={sound.music ? 'Music on' : 'Music off'} aria-label="Music"
+              onClick={() => { unlockAudio(); setState(s => { s.sound.music = !s.sound.music; }); }}><MusicIcon off={!sound.music} /></button>
+            <button className={'snd-btn' + (sound.ambience ? ' on' : '')} aria-pressed={sound.ambience} title={sound.ambience ? 'Background sounds on' : 'Background sounds off'} aria-label="Background sounds"
+              onClick={() => { unlockAudio(); setState(s => { s.sound.ambience = !s.sound.ambience; }); }}><WavesIcon off={!sound.ambience} /></button>
+          </>}
+          <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button>
+        </div></div>
+      <div className="now-playing">{tune
+        ? <><MusicIcon off={!sound.music} small /><span><b>{sound.music ? tune.title : 'Music off'}</b>{sound.ambience ? ' · with room sounds' : ' · room sounds off'}</span></>
+        : <span>Plain rooms are quiet. Pick a scene for music and room sounds.</span>}</div>
       <div className="label" style={{ margin: '12px 0 0' }}>Colours <small>Free</small></div>
       <div className="swatches" role="group" aria-label="Plain colour backgrounds">{ROOM_COLOURS.map(c => {
         const on = plain && colour.id === c.id;
