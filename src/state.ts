@@ -36,8 +36,11 @@ const KEY = 'longfocus:v1';
 const starter = ITEMS.filter(i => i.starter).map(i => i.id);
 const VERSION = 6;
 
-// Test tools (the 'Finish now' button, ?fast) only exist when running the app locally with `npm run dev`, never on the live site.
-export const TESTING = import.meta.env.DEV;
+// Test tools (the 'Finish now' button, ?fast) exist only when running the app locally with `npm run dev`, or on a Vercel
+// preview link (a *.vercel.app address other than the live one). Never on longfocus.vercel.app.
+export const LIVE_HOST = 'longfocus.vercel.app';
+export const PREVIEW_HOST = typeof location !== 'undefined' && location.hostname.endsWith('.vercel.app') && location.hostname !== LIVE_HOST;
+export const TESTING = import.meta.env.DEV || PREVIEW_HOST;
 const fresh = (): State => ({
   version: VERSION,
   onboarded: false,
@@ -135,8 +138,8 @@ export function replaceState(next: State) { state = next; save(); subs.forEach(f
 /** Listen for any change (used to save progress to the account). */
 export function subscribe(fn: () => void) { subs.add(fn); return () => { subs.delete(fn); }; }
 
-/** Testing helper (local dev only): open the app with ?fast to make each study minute last one second. */
-export const MINUTE_MS = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('fast') ? 1000 : 60_000;
+/** Testing helper (local dev and preview links only): open the app with ?fast to make each study minute last one second. */
+export const MINUTE_MS = TESTING && typeof location !== 'undefined' && new URLSearchParams(location.search).has('fast') ? 1000 : 60_000;
 
 export function remainingMs(s: Session, now = Date.now()) {
   const elapsed = (s.pausedAt ?? now) - s.startedAt - s.pausedMs;

@@ -2,7 +2,7 @@
 // Everything here is optional: without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY the app works exactly as before (browser-only saves, no tracking).
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { dropTestGrants, freshState, getState, replaceState, setState, subscribe, type State } from './state';
+import { PREVIEW_HOST, dropTestGrants, freshState, getState, replaceState, setState, subscribe, type State } from './state';
 
 // The project URL and publishable key are public by design (the database rules in supabase/schema.sql keep data safe).
 // Accept the address in any form people copy it in (e.g. ".../rest/v1/"): Supabase needs just the project root.
@@ -10,7 +10,8 @@ const url = (import.meta.env.VITE_SUPABASE_URL || 'https://qsqsgfneorioqaitxlvf.
 const key = (import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_g-mNheBQafkjYeAC30uWyA_2pFCiWrs').trim();
 // Off when running locally (so testing doesn't count as real usage); add ?cloud to the address to switch it on.
 const local = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !new URLSearchParams(location.search).has('cloud');
-export const cloudEnabled = !!(url && key && !local);
+// Always off on Vercel preview links, where the test tools are on: test boxes must never reach a real account.
+export const cloudEnabled = !!(url && key && !local && !PREVIEW_HOST);
 // Supabase's library is large, so it loads in the background once the app is already on screen.
 let supabase: SupabaseClient | null = null;
 const client: Promise<SupabaseClient | null> = cloudEnabled
