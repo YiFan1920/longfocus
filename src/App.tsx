@@ -3,7 +3,7 @@ import { SERIES, type SeriesId } from './engine/items';
 import { getState, setState, useStore } from './state';
 import { BiscuitCanvas, GiftIcon, outfitOf } from './components/pixel';
 import { Customize, OddsModal, Onboarding, PreStudy } from './screens/Modals';
-import { unlockAudio } from './audio';
+import { cueNow, unlockAudio } from './audio';
 import { StudyRoom, startSession } from './screens/StudyRoom';
 import { PixelCursor } from './components/PixelCursor';
 import { BoxOpening, Reveal, SessionComplete, completeSession } from './screens/Rewards';
@@ -20,7 +20,7 @@ export default function App() {
   const [afterOnboarding, setAfterOnboarding] = useState<Sheet>(null);
   const startStudying = () => { if (getState().onboarded) setSheet('prestudy'); else { setAfterOnboarding('prestudy'); setSheet('onboarding'); } };
   const eq = useStore(s => s.equipped), pending = useStore(s => s.pending);
-  const finish = useCallback(() => { completeSession(); setScreen('complete'); }, []);
+  const finish = useCallback(() => { cueNow(); completeSession(); setScreen('complete'); }, []);
   // Accounts: the sign-in pop-up (also shown by itself once per visit to signed-out people), and the welcome gift.
   const { ready, user } = useAuth();
   const [signin, setSignin] = useState<null | 'auto' | 'button' | 'reward'>(null);
@@ -38,7 +38,7 @@ export default function App() {
   const base = sheet && typeof sheet === 'object' ? sheet.back : sheet;
   let body: React.ReactNode, isHome = false;
   if (screen === 'study' && getState().session) body = <StudyRoom onFinish={finish} onQuit={() => setScreen('home')} />;
-  else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (useStoreReset(), setScreen('home'))} />;
+  else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (clearPending(), setScreen('home'))} />;
   else if (screen === 'opening' && pending) body = <BoxOpening onRevealed={() => setScreen('reveal')} />;
   else if (screen === 'reveal' && pending) body = <Reveal onDone={() => setScreen('home')} footer={<SaveNudge onSignIn={() => setSignin('reward')} />} />;
   else isHome = true, body = <main className="home">
@@ -70,4 +70,4 @@ export default function App() {
   </>;
 }
 // A finished series gives no box: clear the empty reward and go home.
-function useStoreReset() { setState(s => { s.pending = null; }); }
+function clearPending() { setState(s => { s.pending = null; }); }

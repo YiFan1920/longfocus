@@ -127,7 +127,7 @@ function apply() {
   if (audible) { if (ctx.state === 'suspended') void ctx.resume(); }
   else setTimeout(() => {   // once faded, pause the whole thing so the song picks up where it left off
     const still = want.playing && !!want.scene && !!SCENE_SOUND[want.scene] && (want.music || want.ambience);
-    if (ctx && !still && ctx.state === 'running') void ctx.suspend();
+    if (ctx && !still && !cue && ctx.state === 'running') void ctx.suspend();
   }, 900);
 }
 
@@ -143,6 +143,40 @@ export function followScene(getT: () => { t: number; moving: boolean }) {
   clearInterval(ticker);
   ticker = window.setInterval(() => { if (layer && want.playing) { const { t, moving } = getT(); layer.tickEvents(t, moving); } }, 200);
   return () => clearInterval(ticker);
+}
+
+// ---------- "session complete" level-up sound ----------
+// Scheduled on the audio clock for the exact moment the timer ends, so it plays on time even if the tab is in the background
+// (browsers slow down timers there, but not audio). If it couldn't be scheduled, finishing plays it straight away.
+let cue: { src: AudioBufferSourceNode; at: number } | null = null;
+let cueToken = 0;
+export function armCue(secondsLeft: number) {
+  disarmCue();
+  if (!ctx || secondsLeft <= 0) return;
+  const token = ++cueToken;
+  void load('levelup').then(buf => {
+    if (token !== cueToken || !ctx) return;
+    const g = ctx.createGain(); g.gain.value = 0.9; g.connect(ctx.destination);
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(g);
+    const at = ctx.currentTime + Math.max(0.05, secondsLeft - 0.15);
+    src.start(at); cue = { src, at };
+    src.onended = () => { if (cue?.src === src) cue = null; };
+  }).catch(() => {});
+}
+export function disarmCue() {
+  cueToken++;
+  if (cue) { try { cue.src.stop(); } catch { /* not started */ } cue = null; }
+}
+/** The session just finished: make sure the level-up sound is heard (unless the scheduled one is already playing). */
+export function cueNow() {
+  if (ctx && cue && Math.abs(cue.at - ctx.currentTime) < 2.5) { if (ctx.state === 'suspended') void ctx.resume(); return; }
+  disarmCue();
+  if (ctx) {
+    if (ctx.state === 'suspended') void ctx.resume();
+    void load('levelup').then(buf => { const src = ctx!.createBufferSource(), g = ctx!.createGain(); g.gain.value = 0.9; src.buffer = buf; src.connect(g); g.connect(ctx!.destination); src.start(); }).catch(() => {});
+  } else {
+    try { const a = new Audio(BASE + 'levelup.mp3'); a.volume = 0.9; void a.play().catch(() => {}); } catch { /* no sound available */ }
+  }
 }
 
 /** Leaving the study room: fade everything out. */

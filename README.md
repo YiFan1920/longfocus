@@ -39,6 +39,7 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 - `src/audio.ts` plays each scene's song plus its room sounds (Web Audio). Files live in `public/audio/`: `<scene>_song.mp3`, `<scene>_bed.mp3` (a 90 s loop with 2 s of wrap-around tail, overlap-looped so it never clicks) and timed sounds such as `busstop_train.mp3` that play exactly when the scene shows the train or the vending machine visitor.
 - Songs: Midnight Stacks (library, "Lofi Midnight Club" by Alex Morgan), Last Bus Blossoms (bus stop, "Lofi Cocktail Bar" by Alex Morgan), Golden Hour Window (twilight, "Beautiful Lofi" by ZephiraMusic). Plain colour rooms are quiet.
 - Library room sounds use two recordings: "Page Flip 1" (oxidvideos) and "Writing with Pencil" (soumages).
+- When a session finishes, `levelup.mp3` ("Level Up" by Universfield) plays, lined up on the audio clock with the timer's end so it's on time even in a background tab.
 - Rule for room sounds: never louder than the music (bed about 15-17 dB under it; no moment within 8 dB of it).
 - The Background pop-up has two toggles: ♪ music and ≋ room sounds (saved in `state.sound`).
 

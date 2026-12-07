@@ -1,12 +1,12 @@
 import { THUMBS } from '../scenes/images';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SERIES, seriesItems, type SeriesId } from '../engine/items';
-import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
+import { MINUTE_MS, TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
 import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
 import { Modal, MoreScenesSoon, useClosing } from './Modals';
 import { track } from '../cloud';
-import { SCENE_SOUND, followScene, setSound, stopSound, unlockAudio } from '../audio';
+import { SCENE_SOUND, armCue, disarmCue, followScene, setSound, stopSound, unlockAudio } from '../audio';
 import { AutoHeight } from '../components/AutoHeight';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 import { GlassTimer, TIMER_FONTS, useDigitScale } from '../components/TimerText';
@@ -79,6 +79,9 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
     const tap = () => unlockAudio(); addEventListener('pointerdown', tap); return () => removeEventListener('pointerdown', tap);
   }, []);
   const tune = SCENE_SOUND[scene];
+  // the level-up sound is lined up with the end of the timer (re-lined up after a pause)
+  const endsAt = session.startedAt + session.minutes * MINUTE_MS + session.pausedMs;
+  useEffect(() => { if (paused) disarmCue(); else armCue((endsAt - Date.now()) / 1000); }, [paused, endsAt]);
 
   return <div className={'room' + (plain ? (dark ? ' light dark' : ' light') : '')} style={plain ? { background: colour.hex } : undefined}>
     <SceneStage scene={scene} outfit={outfitOf(eq)} anim={anim} still={stillScene} glow={dark} clock={clock}
@@ -187,7 +190,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <p style={{ color: 'var(--muted)' }}>You have {fmt(left)} to go. If you stop now, the {SERIES[session.series].box} stays locked. Biscuit will be right here next time.</p>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
         <button className="btn btn-light" onClick={closeEnd}>Keep studying</button>
-        <button className="btn btn-dark" onClick={() => { track('session_ended_early', { minutes: session.minutes, minutesLeft: Math.ceil(left / 60000) }); setState(s => { s.session = null; }); onQuit(); }}>End session</button>
+        <button className="btn btn-dark" onClick={() => { disarmCue(); track('session_ended_early', { minutes: session.minutes, minutesLeft: Math.ceil(left / 60000) }); setState(s => { s.session = null; }); onQuit(); }}>End session</button>
       </div>
     </Modal>}
   </div>;
@@ -222,6 +225,6 @@ function TimerDrag({ offset, children }: { offset: { x: number; y: number }; chi
 
 export function startSession(subject: string, minutes: number, series: SeriesId) {
   track('session_started', { minutes, series, hasSubject: !!subject });
-  setState(s => { s.session = { subject, minutes, series, startedAt: Date.now(), pausedAt: null, pausedMs: 0 }; s.lastMinutes = minutes; });
+  setState(s => { s.session = { subject, minutes, series, startedAt: Date.now(), pausedAt: null, pausedMs: 0 }; s.lastMinutes = minutes; s.timer.offset = { x: 0, y: 0 }; });   // every new session starts with the timer back in its usual spot
 }
 export const hasSession = () => !!getState().session;
