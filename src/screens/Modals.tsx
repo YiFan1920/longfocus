@@ -3,6 +3,7 @@ import { ITEMS, RARITY, SERIES, byId, oddsOf, seriesItems, type Item, type Serie
 import { setState, useStore } from '../state';
 import { BiscuitCanvas, FurSwatch, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
 import { BlindBox, useViewport } from '../components/BlindBox';
+import { AutoHeight } from '../components/AutoHeight';
 import { PixelCorners } from '../components/PixelCorners';
 
 /** Closing with a short fade: returns [closing, close]. Pass closing to <Modal> and use close() for every way out. */
@@ -24,7 +25,7 @@ export function Modal({ onClose, children, className, label, stacked = false, cl
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, [onClose]);
   return <div ref={ref} className={'scrim' + (stacked ? ' stacked' : '') + (closing ? ' closing' : '')} onMouseDown={e => e.target === e.currentTarget && onClose()}>
-    <div className={'modal ' + (className ?? '')} role="dialog" aria-modal="true" aria-label={label}>{children}</div>
+    <AutoHeight className={'modal ' + (className ?? '')} bodyClass="modal-body" role="dialog" aria-modal="true" aria-label={label}>{children}</AutoHeight>
   </div>;
 }
 const Close = ({ onClick }: { onClick: () => void }) => <button className="icon-btn" onClick={onClick} aria-label="Close">×</button>;

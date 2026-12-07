@@ -18,15 +18,31 @@ const X0 = 500, Y0 = 340, S = 10;
  * scene 'plain' draws no room: just Biscuit and a floor line on the page colour, in the same spot and size as in the scenes.
  * hint shows a speech bubble from Biscuit's head (e.g. "click to pet me").
  */
+/** On tall, narrow screens (phones) the room is cropped; slide the view so Biscuit and his book stay in frame. */
+const panX = (w: number, h: number) => (w / h < 0.8 ? 0.535 : 0.5);
+
 export function SceneStage({ scene, outfit, anim, onPet, paused = false, still = false, hint, glow = false }:
   { scene: string; outfit: Outfit; anim: string; onPet?: () => void; paused?: boolean; still?: boolean; hint?: string; glow?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [fit, setFit] = useState({ k: 1, ox: 0, oy: 0, w: 1440 });
+  // How the 1440 x 900 stage maps onto the screen. Scenes fill the screen (cover). Plain colours have nothing to fill,
+  // so on narrow screens the stage shrinks until Biscuit and his book fit across the width.
+  const plain = scene === 'plain';
+  const [box, setBox] = useState({ w: 1440, h: 900 });
   useEffect(() => {
-    const c = ref.current; if (!c) return;
-    const ro = new ResizeObserver(() => { const r = c.getBoundingClientRect(), k = Math.max(r.width / 1440, r.height / 900); setFit({ k, ox: (r.width - 1440 * k) / 2, oy: (r.height - 900 * k) / 2, w: r.width }); });
+    const c = ref.current?.parentElement; if (!c) return;
+    const ro = new ResizeObserver(() => { const r = c.getBoundingClientRect(); setBox({ w: r.width, h: r.height }); });
     ro.observe(c); return () => ro.disconnect();
   }, []);
+  const fit = (() => {
+    const { w, h } = box, cover = Math.max(w / 1440, h / 900);
+    if (plain) {
+      const k = Math.min(cover, (w * 0.92) / 480);
+      if (k >= cover) return { k, ox: (w - 1440 * k) / 2, oy: (h - 900 * k) / 2, w, px: 0.5 }; // same spot as the scenes
+      return { k, ox: w / 2 - (X0 + 230) * k, oy: (h - 900 * k) / 2, w, px: 0.5 };
+    }
+    const px = panX(w, h);
+    return { k: cover, ox: (w - 1440 * cover) * px, oy: (h - 900 * cover) / 2, w, px };
+  })();
   const glowRef = useRef(glow); glowRef.current = glow;
   const dog = useRef<any>(null);
   const outfitRef = useRef(outfit); outfitRef.current = outfit;
@@ -91,12 +107,13 @@ export function SceneStage({ scene, outfit, anim, onPet, paused = false, still =
 
   // Clicking Biscuit pets him. Map the click from the cropped canvas back to stage pixels.
   const click = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect(), k = Math.max(r.width / 1440, r.height / 900);
-    const x = (e.clientX - r.left - (r.width - 1440 * k) / 2) / k, y = (e.clientY - r.top - (r.height - 900 * k) / 2) / k;
+    const r = e.currentTarget.parentElement!.getBoundingClientRect();
+    const x = (e.clientX - r.left - fit.ox) / fit.k, y = (e.clientY - r.top - fit.oy) / fit.k;
     if (x > X0 && x < X0 + 420 && y > Y0 && y < Y0 + 220) { dog.current.play('Pet'); setTimeout(() => dog.current.play(anim), 2400); onPet?.(); }
   };
   return <>
-    <canvas ref={ref} width={1440} height={900} className="stage-canvas" onClick={click} role="img" aria-label="Biscuit studying in the background scene" />
+    <canvas ref={ref} width={1440} height={900} className="stage-canvas"
+      style={plain ? { objectFit: 'fill', inset: 'auto', left: fit.ox, top: fit.oy, width: 1440 * fit.k, height: 900 * fit.k } : { objectPosition: `${fit.px * 100}% 50%` }} onClick={click} role="img" aria-label="Biscuit studying in the background scene" />
     {loaded !== scene && <div className="stage-loading">Setting up the room…</div>}
     {hint && <button className="bubble pet-tip" style={{ left: Math.min(fit.ox + (X0 + 356) * fit.k, fit.w - 170), top: fit.oy + (Y0 + 10) * fit.k, transform: `translateY(-100%)` }}
       onClick={() => { dog.current.play('Pet'); setTimeout(() => dog.current.play(anim), 2400); onPet?.(); }}>{hint}</button>}

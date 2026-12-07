@@ -5,6 +5,7 @@ import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } fr
 import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
 import { Modal, useClosing } from './Modals';
+import { AutoHeight } from '../components/AutoHeight';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
 import { GlassTimer, TIMER_FONTS, useDigitScale } from '../components/TimerText';
 import { useViewport } from '../components/BlindBox';
@@ -53,15 +54,15 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
         <span className={'status glass' + (paused ? ' paused' : '')}><i />{paused ? 'Paused' : 'Studying'}{session.subject ? ` · ${session.subject}` : ''}</span>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button className={'chip glass' + (panel === 'bg' ? ' active' : '')} onClick={() => open('bg')}>▣ Background</button>
+        <button className={'chip glass' + (panel === 'bg' ? ' active' : '')} onClick={() => open('bg')} aria-label="Background">▣ <span className="chip-label">Background</span></button>
         <button className={'chip glass' + (panel === 'timer' ? ' active' : '')} onClick={() => open('timer')} aria-label="Timer style">◷ {session.minutes} min</button>
-        <button className={'chip glass' + (panel === 'goals' ? ' active' : '')} onClick={() => open('goals')}>☰ Goals {goals.length ? `${done}/${goals.length}` : ''}</button>
+        <button className={'chip glass' + (panel === 'goals' ? ' active' : '')} onClick={() => open('goals')} aria-label="Goals">☰ <span className="chip-label">Goals</span>{goals.length ? ` ${done}/${goals.length}` : ''}</button>
       </div>
     </div>
 
     {!tipSeen && !panel && <button className="bubble study-tip" onClick={() => open('bg')}>set your scene &amp; goals here</button>}
 
-    {panel === 'goals' && <div className="popover">
+    {panel === 'goals' && <AutoHeight className="popover">
       <div className="eyebrow">Study goal</div><h3>Today's Goals</h3>
       {goals.map(g => <label key={g.id} className={'goal' + (g.done ? ' done' : '')}>
         <input type="checkbox" checked={g.done} onChange={() => setState(s => { const x = s.goals.find(q => q.id === g.id)!; x.done = !x.done; })} />
@@ -70,9 +71,9 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       <form className="addgoal" onSubmit={e => { e.preventDefault(); if (!draft.trim()) return; setState(s => { s.goals.push({ id: crypto.randomUUID(), text: draft.trim(), done: false }); }); setDraft(''); }}>
         <input className="input" style={{ padding: '9px 12px' }} placeholder="+ Add a task" value={draft} onChange={e => setDraft(e.target.value)} />
       </form>
-    </div>}
+    </AutoHeight>}
 
-    {panel === 'bg' && <div className="popover">
+    {panel === 'bg' && <AutoHeight className="popover">
       <div className="pop-head"><div><div className="eyebrow">Study background</div><h3>Change your scene</h3></div>
         <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button></div>
       <div className="label" style={{ margin: '12px 0 0' }}>Colours <small>Free</small></div>
@@ -88,9 +89,9 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       {!plain && <label className="toggle-row"><span>Still scene<small>Freeze the room's animation. Biscuit keeps moving.</small></span>
         <input type="checkbox" role="switch" checked={stillScene} onChange={e => setState(s => { s.stillScene = e.target.checked; })} /></label>}
       {bgs.length < allScenes && <div className="bg-note"><GiftIcon series="background" size={20} />More scenes come from 120-min blind boxes. Finish a long study session to earn one.</div>}
-    </div>}
+    </AutoHeight>}
 
-    {panel === 'timer' && <div className="popover">
+    {panel === 'timer' && <AutoHeight className="popover">
       <div className="pop-head"><div><div className="eyebrow">Timer</div><h3>Style your timer</h3></div>
         <button className="icon-btn" onClick={() => setPanel(null)} aria-label="Close">×</button></div>
       <div className="label" style={{ margin: '12px 0 8px' }}>Show</div>
@@ -106,7 +107,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
         title={c.name} aria-label={c.name} aria-pressed={tstyle.colour === c.id} onClick={() => setState(s => { s.timer.colour = c.id; })} />)}</div>
       <p className="drag-note">Drag the timer to move it.
         {(tstyle.offset.x !== 0 || tstyle.offset.y !== 0) && <button onClick={() => setState(s => { s.timer.offset = { x: 0, y: 0 }; })}>Reset position</button>}</p>
-    </div>}
+    </AutoHeight>}
 
     <div className={`timer tf-${tstyle.font} tc-${tstyle.colour}`} aria-live="off" style={(() => { const c = TIMER_COLOURS.find(x => x.id === tstyle.colour); return c?.hex ? { color: c.hex } : undefined; })()}>
       <TimerDrag offset={tstyle.offset}>
