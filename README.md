@@ -52,5 +52,6 @@ Pushing to `main` builds the site and publishes it with GitHub Pages (see `.gith
 
 - Study room screens (04, 04b–04e, 05): move Biscuit, the timer and the Pause/End buttons to match the app. The app is the reference: Biscuit sits where he does in the scenes, at the same size.
 - Check the pet bubble placement on "04e · Study Room – First visit".
+- Study room top bar: the timer button now reads "◷ Timer" (not "50 min"), and the first-visit tip reads "customise your study session here", sitting under all three buttons with a pointer to each (and a thin outline on the three buttons).
 - Add the account screens: home "Save your progress" + PS, sign-in pop-up with the wiggling Accessory box, welcome gift pop-up, profile menu, delete-account confirm, and the save nudge under the reward card.
 - Add section "08 · Phone (390 × 844)" with 12 screens built from the Design System page components: home, onboarding 1 and 2, pre-study sheet, study room (first visit), timer sheet, background sheet, goals sheet, You did it, box opening, reveal, customize sheet.

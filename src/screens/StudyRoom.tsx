@@ -39,6 +39,18 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
   });
   const bgs = seriesItems('background').filter(i => owned.includes(i.id) && i.scene !== 'plain');
   const allScenes = seriesItems('background').filter(i => i.scene !== 'plain').length;
+  // First-visit tip: one bubble under the three buttons, with a little pointer up to each of them.
+  const showTip = !tipSeen && !panel;
+  const toolsRef = useRef<HTMLDivElement>(null);
+  const [tails, setTails] = useState<number[]>([]);
+  useEffect(() => {
+    const el = toolsRef.current;
+    if (!showTip || !el) return;
+    const measure = () => setTails([...el.querySelectorAll<HTMLElement>('.chip')].map(c => c.offsetLeft + c.offsetWidth / 2));
+    measure();
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    return () => ro.disconnect();
+  }, [showTip]);
   const open = (p: 'goals' | 'bg' | 'timer') => { setPanel(panel === p ? null : p); if (!tipSeen) setState(s => { s.studyTipSeen = true; }); };
   const done = goals.filter(g => g.done).length;
   const scene = seriesItems('background').find(i => i.id === eq.background)?.scene ?? 'plain';
@@ -54,14 +66,16 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
         <span className="brand">LongFocus</span>
         <span className={'status glass' + (paused ? ' paused' : '')}><i />{paused ? 'Paused' : 'Studying'}{session.subject ? ` · ${session.subject}` : ''}</span>
       </div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button className={'chip glass' + (panel === 'bg' ? ' active' : '')} onClick={() => open('bg')} aria-label="Background">▣ <span className="chip-label">Background</span></button>
-        <button className={'chip glass' + (panel === 'timer' ? ' active' : '')} onClick={() => open('timer')} aria-label="Timer style">◷ {session.minutes} min</button>
-        <button className={'chip glass' + (panel === 'goals' ? ' active' : '')} onClick={() => open('goals')} aria-label="Goals">☰ <span className="chip-label">Goals</span>{goals.length ? ` ${done}/${goals.length}` : ''}</button>
+      <div className="room-tools" ref={toolsRef}>
+        <button className={'chip glass' + (panel === 'bg' ? ' active' : '') + (showTip ? ' tip-on' : '')} onClick={() => open('bg')} aria-label="Background">▣ <span className="chip-label">Background</span></button>
+        <button className={'chip glass' + (panel === 'timer' ? ' active' : '') + (showTip ? ' tip-on' : '')} onClick={() => open('timer')} aria-label="Timer style">◷ <span className="chip-label">Timer</span></button>
+        <button className={'chip glass' + (panel === 'goals' ? ' active' : '') + (showTip ? ' tip-on' : '')} onClick={() => open('goals')} aria-label="Goals">☰ <span className="chip-label">Goals</span>{goals.length ? ` ${done}/${goals.length}` : ''}</button>
+        {showTip && <>
+          {tails.map((x, i) => <i key={i} className="study-tip-tail" style={{ left: x - 6 }} />)}
+          <button className="bubble study-tip" onClick={() => open('bg')}>customise your study session here</button>
+        </>}
       </div>
     </div>
-
-    {!tipSeen && !panel && <button className="bubble study-tip" onClick={() => open('bg')}>set your scene &amp; goals here</button>}
 
     {panel === 'goals' && <AutoHeight className="popover">
       <div className="eyebrow">Study goal</div><h3>Today's Goals</h3>
