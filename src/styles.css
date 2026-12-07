@@ -536,3 +536,7 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 }
 .home-privacy { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); text-decoration: none; }
 .home-privacy:hover { text-decoration: underline; }
+
+/* "more backgrounds coming" note */
+.soon-note { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; border: 1.5px dashed #C9B8E8; background: #F6F2FC; color: #5A3CA8; font-size: 13px; font-weight: 500; line-height: 1.35; }
+.soon-note.compact { margin-top: 10px; padding: 8px 12px; font-size: 12.5px; }

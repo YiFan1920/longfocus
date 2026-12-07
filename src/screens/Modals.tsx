@@ -121,6 +121,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 const Arrow = () => <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M0 4.5h7V0l7 6-7 6V7.5H0z" fill="currentColor" /></svg>;
 
 /* ---------- Series & odds ---------- */
+/** Shown wherever backgrounds are listed while the Background series is still small. */
+export const MoreScenesSoon = ({ compact = false }: { compact?: boolean }) => <div className={'soon-note' + (compact ? ' compact' : '')}><span aria-hidden="true">✨</span>Stay tuned, more backgrounds coming real soon!</div>;
+
 export function OddsModal({ initial, onClose: done, stacked = false }: { initial: SeriesId; onClose: () => void; stacked?: boolean }) {
   const [closing, onClose] = useClosing(done);
   const [s, setS] = useState<SeriesId>(initial);
@@ -136,6 +139,7 @@ export function OddsModal({ initial, onClose: done, stacked = false }: { initial
     <div className="tabs" role="tablist">{SERIES_IDS.map(id => <button key={id} role="tab" aria-selected={id === s} className={id === s ? 'on' : ''} onClick={() => setS(id)}><GiftIcon series={id} size={16} />{SERIES[id].name} <small>{SERIES[id].minutes}m</small></button>)}</div>
     <div className="label" style={{ marginTop: 0 }}>You own {have} of {items.length}<span className="progress">{items.map((_, k) => <i key={k} className={k < have ? 'on' : ''} />)}</span></div>
     <div className="grid">{items.map(it => <OddCard key={it.id} item={it} owned={owned.includes(it.id)} />)}</div>
+    {s === 'background' && <MoreScenesSoon />}
     <div className="foot" style={{ justifyContent: 'space-between' }}>
       <small style={{ color: 'var(--muted)', maxWidth: 300 }}>Odds are for the full series. Items you already own are skipped, so every box is something new.</small>
       <button className="btn btn-dark" onClick={onClose}>Got it</button>
@@ -209,6 +213,7 @@ export function PreStudy({ onClose: done, onStart, onSeries }: { onClose: () => 
     })}</div>
     <div className="hint">✦ {complete ? <>You've collected the whole <b>{SERIES[series].name} Series</b>. You can still study for {SERIES[series].minutes} minutes for the focus.</> :
       <>Finish to earn a <b>{SERIES[series].box}</b> with one random {SERIES[series].name.toLowerCase()} item.</>}</div>
+    {series === 'background' && <MoreScenesSoon compact />}
     {!complete && <>
       <div className="label">Could be inside <button className="link" onClick={() => onSeries(series)}>See full list →</button></div>
       <div className="peek">{pool.map(it => {

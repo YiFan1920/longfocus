@@ -4,7 +4,7 @@ import { SERIES, seriesItems, type SeriesId } from '../engine/items';
 import { TESTING, getState, remainingMs, setState, useStore, type TimerFont } from '../state';
 import { SceneStage } from '../components/SceneStage';
 import { GiftIcon, outfitOf } from '../components/pixel';
-import { Modal, useClosing } from './Modals';
+import { Modal, MoreScenesSoon, useClosing } from './Modals';
 import { track } from '../cloud';
 import { AutoHeight } from '../components/AutoHeight';
 import { ROOM_COLOURS, colourOf } from '../engine/colours';
@@ -116,6 +116,7 @@ export function StudyRoom({ onFinish, onQuit }: { onFinish: () => void; onQuit: 
       {!plain && <label className="toggle-row"><span>Still scene<small>Freeze the room's animation. Biscuit keeps moving.</small></span>
         <input type="checkbox" role="switch" checked={stillScene} onChange={e => setState(s => { s.stillScene = e.target.checked; })} /></label>}
       {bgs.length < allScenes && <div className="bg-note"><GiftIcon series="background" size={20} />More scenes come from 120-min blind boxes. Finish a long study session to earn one.</div>}
+      <MoreScenesSoon compact />
     </AutoHeight>}
 
     {panel === 'timer' && <AutoHeight className="popover">
