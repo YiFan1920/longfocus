@@ -47,3 +47,9 @@ Pushing to `main` builds the site and publishes it with GitHub Pages (see `.gith
 
 - **Welcome gift:** give every new user a free blind box so they can open their first one straight away.
 - Remove the testing extras in `src/state.ts`: set `TESTING` to false and empty `TESTING_UNLOCKS`.
+
+## Figma to-do (paused: Figma's Starter plan limit on assistant edits)
+
+- Study room screens (04, 04b–04e, 05): move Biscuit, the timer and the Pause/End buttons to match the app. The app is the reference: Biscuit sits where he does in the scenes, at the same size.
+- Check the pet bubble placement on "04e · Study Room – First visit".
+- Add section "08 · Phone (390 × 844)" with 12 screens built from the Design System page components: home, onboarding 1 and 2, pre-study sheet, study room (first visit), timer sheet, background sheet, goals sheet, You did it, box opening, reveal, customize sheet.
