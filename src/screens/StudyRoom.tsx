@@ -217,7 +217,7 @@ function TimerDrag({ offset, children }: { offset: { x: number; y: number }; chi
     setState(s => { s.timer.offset = { x: +x.toFixed(4), y: +y.toFixed(4) }; }); setLive(null);
   };
   return <span ref={ref} className={'timer-drag' + (live ? ' dragging' : '')} style={{ transform: `translate(${cur.x}px, ${cur.y}px)` }}
-    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} title="Drag to move the timer">{children}</span>;
+    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDragStart={e => e.preventDefault()} title="Drag to move the timer">{children}</span>;
 }
 
 export function startSession(subject: string, minutes: number, series: SeriesId) {

@@ -89,6 +89,6 @@ export function GlassTimer({ text, font, size, light }: { text: string; font: Ti
   }, [text, font, size, light, f.family, f.weight, f.tracking]);
   return <span className={'glass-timer' + (light ? ' on-light' : '')} style={{ width: box.w, height: box.h }}>
     <span className="glass-body" style={{ WebkitMaskImage: mask ? `url(${mask})` : undefined, maskImage: mask ? `url(${mask})` : undefined }} />
-    {shine && <img src={shine} alt="" style={{ width: box.w, height: box.h }} />}
+    {shine && <img src={shine} alt="" draggable={false} style={{ width: box.w, height: box.h }} />}
   </span>;
 }
