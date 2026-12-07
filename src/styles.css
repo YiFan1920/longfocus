@@ -1,6 +1,17 @@
 :root {
-  --bg: #FAFAFA; --surface: #FFFFFF; --sunken: #F4F0EA; --ink: #1F1C19; --muted: #6B645C; --line: #ECE7DF;
-  --primary: #2D44A8; --primary-soft: #E3E8FA; --serif: 'Instrument Serif', Georgia, serif; --pixel: 'Jersey 10', monospace;
+  /* design tokens: kept in step with the "LongFocus" variable collection in Figma (each variable's web code syntax names these) */
+  --bg: #FAFAFA; --surface: #FFFFFF; --sunken: #F6F2EB; --ink: #1F1C19; --muted: #6B645C; --line: #ECE6DC;
+  --primary: #2D44A8; --primary-soft: #E8ECFA; --fur: #C57A3E;
+  --bubble-border: #4A2C1A; --bubble-shadow: #EDE7DB; --control-off: #DDD6CB; --btn-dark-border: #4A4A4A;
+  --rarity-regular: #6B645C; --rarity-rare: #2D44A8; --rarity-super: #7A4FC4; --rarity-secret: #B08A1E;
+  --series-accessory: #E0A82E; --series-clothing: #4C6FBF; --series-fur: #4E9A66; --series-background: #7A5AC8;
+  --room-white: #FAFAFA; --room-black: #18181A; --room-blush: #F9E2E7; --room-peach: #FCE7D6; --room-butter: #FBF3D0; --room-mint: #E0F2E7; --room-sky: #DFECF9; --room-lavender: #EAE3F8;
+  --timer-ink: #1F1C19; --timer-white: #FFFDF8; --timer-blush: #E58BA3; --timer-sky: #6E94D6; --timer-butter: #E6B634; --timer-mint: #56A97B;
+  --pixel-1: #EBE9E5; --pixel-2: #E5E1DC; --pixel-3: #F1EFED;
+  --tier-common: #F7E9B5; --tier-rare: #D6E6F7; --tier-special: #D8ECDC; --tier-premium: #E6DDF5;
+  --radius-sm: 10px; --radius-md: 12px; --radius-lg: 20px; --radius-xl: 28px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --serif: 'Instrument Serif', Georgia, serif; --pixel: 'Jersey 10', monospace;
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -14,7 +25,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 /* buttons */
 .btn { border: 0; border-radius: 999px; padding: 12px 26px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; transition: transform .1s; }
 .btn:active { transform: translateY(1px); }
-.btn-dark { background: linear-gradient(#2E2E2E, #060606); color: #fff; border: 1px solid #4A4A4A; }
+.btn-dark { background: linear-gradient(#2E2E2E, #060606); color: #fff; border: 1px solid var(--btn-dark-border); }
 .btn-dark:hover { background: linear-gradient(#3D3D3D, #121212); }
 .btn-dark:active { background: linear-gradient(#0E0E0E, #000); }
 .btn-light { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
@@ -34,8 +45,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spac
 .home .dog-wrap { position: relative; width: min(560px, 92vw); }
 .home .dog-wrap canvas { width: 100%; height: auto; }
 /* "dress me up" speech bubble (Figma 4:101): white box, 2px brown border, hard 3px offset shadow, tail pointing down-left at Biscuit */
-.bubble { position: absolute; left: 82%; top: 14%; background: #fff; border: 2px solid #4A2C1A; border-radius: 4px; padding: 9px 14px; font-family: var(--serif); font-size: 20px; line-height: 22px; color: var(--ink); white-space: nowrap; box-shadow: 3px 3px 0 #EDE7DB; transition: transform .15s; animation: bubble 3.2s ease-in-out infinite; transform-origin: 0 100%; }
-.bubble::after { content: ''; position: absolute; left: -2px; top: 100%; width: 12px; height: 9px; background: #4A2C1A; clip-path: polygon(0 100%, 35% 0, 100% 0); }
+.bubble { position: absolute; left: 82%; top: 14%; background: #fff; border: 2px solid var(--bubble-border); border-radius: 4px; padding: 9px 14px; font-family: var(--serif); font-size: 20px; line-height: 22px; color: var(--ink); white-space: nowrap; box-shadow: 3px 3px 0 var(--bubble-shadow); transition: transform .15s; animation: bubble 3.2s ease-in-out infinite; transform-origin: 0 100%; }
+.bubble::after { content: ''; position: absolute; left: -2px; top: 100%; width: 12px; height: 9px; background: var(--bubble-border); clip-path: polygon(0 100%, 35% 0, 100% 0); }
 .bubble:hover { transform: rotate(-3deg) scale(1.04); animation-play-state: paused; }
 @keyframes bubble { 0%, 100% { translate: 0 0 } 50% { translate: 0 -4px } }
 .home .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
