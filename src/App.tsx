@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SERIES, type SeriesId } from './engine/items';
-import { getState, setState, useStore } from './state';
+import { TESTING, getState, resetAll, setState, useStore } from './state';
 import { BiscuitCanvas, GiftIcon, outfitOf } from './components/pixel';
 import { Customize, OddsModal, Onboarding, PreStudy } from './screens/Modals';
 import { cueNow, unlockAudio } from './audio';
@@ -55,6 +55,7 @@ export default function App() {
     </div>
     <GiftChip onOpen={() => setGift(true)} />
     <a className="home-privacy" href="./privacy.html">Privacy</a>
+    {TESTING && <div className="test-tools"><ResetButton /></div>}
     {pending?.itemId && <div className="pending"><GiftIcon series={pending.series} size={34} /><span>You have an unopened <b>{SERIES[pending.series].box}</b></span><button className="btn btn-dark" style={{ minHeight: 36, padding: '6px 16px' }} onClick={() => setScreen('opening')}>Open</button></div>}
   </main>;
 
@@ -71,3 +72,11 @@ export default function App() {
 }
 // A finished series gives no box: clear the empty reward and go home.
 function clearPending() { setState(s => { s.pending = null; }); }
+// Testing only (local dev and preview links): wipe this browser's save back to a brand-new player. Asks for a second tap.
+function ResetButton() {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => { if (!armed) return; const t = setTimeout(() => setArmed(false), 3000); return () => clearTimeout(t); }, [armed]);
+  return <button onClick={() => armed ? (resetAll(), setArmed(false)) : setArmed(true)}
+    title="Testing only: remove every accessory, outfit, fur and background, as if you were a brand-new player">
+    {armed ? 'Tap again to reset' : 'Test · Reset everything'}</button>;
+}
