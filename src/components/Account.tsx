@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { cloudEnabled, deleteAccount, signInWithGoogle, signOut, track, useAuth } from '../cloud';
+import { cloudEnabled, deleteAccount, renderGoogleButton, signInWithGoogle, signOut, track, useAuth } from '../cloud';
 import { rollBox } from '../engine/items';
 import { getState, setState, useStore } from '../state';
 import { BlindBox } from './BlindBox';
@@ -18,8 +18,24 @@ const SIGNIN_PROMPTED = 'longfocus:signin-prompted';
 export function SignInSheet({ onClose: done, reason = 'button' }: { onClose: () => void; reason?: 'auto' | 'button' | 'reward' }) {
   const [closing, onClose] = useClosing(done);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // Google's own button when it loads; our button (the older sign-in via the Supabase address) if it doesn't.
+  const [gis, setGis] = useState<'loading' | 'on' | 'off'>('loading');
+  const gRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
   useEffect(() => { track('signin_prompt', { reason }); }, [reason]);
-  const go = async () => { setBusy(true); track('signin_click', { reason }); try { await signInWithGoogle(); } catch { setBusy(false); } };
+  useEffect(() => { if (user) done(); }, [user]); // signed in: close (the welcome gift takes over)
+  useEffect(() => {
+    let live = true;
+    const el = gRef.current;
+    if (!el) return;
+    renderGoogleButton(el, {
+      onStart: () => { setBusy(true); setFailed(false); track('signin_click', { reason, via: 'google_button' }); },
+      onError: () => { setBusy(false); setFailed(true); },
+    }).then(ok => { if (live) setGis(ok ? 'on' : 'off'); }, () => { if (live) setGis('off'); });
+    return () => { live = false; };
+  }, []);
+  const go = async () => { setBusy(true); track('signin_click', { reason, via: 'redirect' }); try { await signInWithGoogle(); } catch { setBusy(false); } };
   return <Modal onClose={onClose} closing={closing} className="prestudy signin" label="Save your progress">
     <div className="modal-head">
       <div><div className="eyebrow">Your progress</div><h2>Keep Biscuit's wardrobe safe</h2></div>
@@ -30,7 +46,10 @@ export function SignInSheet({ onClose: done, reason = 'button' }: { onClose: () 
       <div className="signin-box"><BlindBox height={190} mode="idle" series="accessory" label="A free Accessory Blind Box" /></div>
       <p><b>PS:</b> you'll get a free <b>Accessory Blind Box</b> when you sign in.</p>
     </div>
-    <button className="btn btn-light btn-wide google-btn" onClick={go} disabled={busy}><GoogleG />{busy ? 'Opening Google…' : 'Continue with Google'}</button>
+    <div ref={gRef} className={gis === 'loading' ? 'gis-btn gis-wait' : 'gis-btn'} hidden={gis === 'off' || busy} />
+    {gis === 'on' && busy && <p className="gis-busy">Signing you in…</p>}
+    {gis === 'off' && <button className="btn btn-light btn-wide google-btn" onClick={go} disabled={busy}><GoogleG />{busy ? 'Opening Google…' : 'Continue with Google'}</button>}
+    {failed && <p className="form-error" style={{ textAlign: 'center' }}>Couldn't sign you in. Please try again.</p>}
     <button className="link-btn" onClick={onClose}>Not now</button>
     <p className="fine">By continuing you agree to our <a href="./privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
   </Modal>;
