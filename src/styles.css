@@ -512,6 +512,10 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 .signin-gift p { margin: 0; }
 .signin-box { display: grid; place-items: center; }
 .google-btn { gap: 10px; font-weight: 600; min-height: 50px; }
+.gis-btn { display: flex; justify-content: center; min-height: 44px; }
+.gis-btn[hidden] { display: none; }
+.gis-wait { border-radius: 999px; background: #F1ECE4; }
+.gis-busy { text-align: center; color: var(--muted); min-height: 44px; display: grid; place-items: center; margin: 0; }
 .link-btn { display: block; margin: 10px auto 0; border: 0; background: none; color: var(--muted); font-size: 14px; padding: 6px 10px; }
 .fine { font-size: 11px; color: var(--muted); text-align: center; margin: 8px 0 0; }
 .fine a, .pm-fine { color: var(--muted); }

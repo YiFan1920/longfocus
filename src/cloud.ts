@@ -11,7 +11,9 @@ const key = (import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_g-mNheBQa
 // Off when running locally (so testing doesn't count as real usage); add ?cloud to the address to switch it on.
 const local = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !new URLSearchParams(location.search).has('cloud');
 // Always off on Vercel preview links, where the test tools are on: test boxes must never reach a real account.
-export const cloudEnabled = !!(url && key && !local && !PREVIEW_HOST);
+// Also off on test preview links, unless ?cloud is in the address (to try real sign-in there).
+const previewCloud = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cloud');
+export const cloudEnabled = !!(url && key && !local && (!PREVIEW_HOST || previewCloud));
 // Supabase's library is large, so it loads in the background once the app is already on screen.
 let supabase: SupabaseClient | null = null;
 const client: Promise<SupabaseClient | null> = cloudEnabled
@@ -44,6 +46,50 @@ export function track(name: string, props: Record<string, unknown> = {}) {
 }
 
 // ---------- sign in / out / delete ----------
+// Google's own sign-in button: the sign-in starts on this site, so Google's pop-up names longfocus.vercel.app
+// instead of the Supabase project address. Google hands us an ID token, which Supabase turns into a session.
+// The client ID is public by design (it's visible in every Google sign-in link).
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '727087119791-0pod8f4tkdrjgtqlab7q0tojgrscdpnd.apps.googleusercontent.com').trim();
+interface Gis { accounts: { id: { initialize(o: object): void; renderButton(el: HTMLElement, o: object): void } } }
+let gis: Promise<Gis | null> | null = null;
+function loadGis(): Promise<Gis | null> {
+  return gis ??= new Promise(res => {
+    const w = window as unknown as { google?: Gis };
+    if (w.google?.accounts?.id) return res(w.google);
+    const fail = () => { gis = null; res(null); };
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => (w.google?.accounts?.id ? res(w.google) : fail());
+    s.onerror = fail;
+    document.head.appendChild(s);
+    setTimeout(() => { if (!w.google?.accounts?.id) fail(); }, 8000);
+  });
+}
+async function sha256hex(text: string) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+/** Draw Google's sign-in button into `el`. Resolves false when it can't (blocked script, old browser): use signInWithGoogle then. */
+export async function renderGoogleButton(el: HTMLElement, opts: { onStart: () => void; onError: () => void }): Promise<boolean> {
+  if (!cloudEnabled || !GOOGLE_CLIENT_ID || !crypto?.subtle) return false;
+  const g = await loadGis();
+  if (!g || !el.isConnected) return false;
+  // A one-time code ties Google's token to this sign-in: Google gets the hashed version, Supabase checks the original.
+  const raw = crypto.randomUUID() + crypto.randomUUID();
+  const nonce = await sha256hex(raw);
+  g.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID, nonce, ux_mode: 'popup', auto_select: false, itp_support: true,
+    callback: async ({ credential }: { credential: string }) => {
+      opts.onStart();
+      const c = await client;
+      const res = c ? await c.auth.signInWithIdToken({ provider: 'google', token: credential, nonce: raw }) : null;
+      if (!res || res.error) opts.onError();
+    },
+  });
+  g.accounts.id.renderButton(el, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.max(200, Math.min(400, Math.round(el.clientWidth))) });
+  return true;
+}
+/** Fallback: the older sign-in that goes through the Supabase address. */
 export async function signInWithGoogle() {
   const c = await client; if (!c) return;
   await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
