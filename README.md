@@ -24,9 +24,9 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 | `src/engine/items.ts` | Every collectable: 9 accessories, 9 clothing items, 10 fur colours and 4 backgrounds (Plain White plus 3 rooms), with rarities, odds and the blind box roll. |
 | `src/scenes/*.js` | The three animated backgrounds (The Grand Library, Window Seat at Twilight, Cherry Blossom Bus Stop). Each draws a 480 x 300 pixel picture scaled 3x, plus lights. Room pictures and thumbnails are embedded in `src/scenes/images.ts`. |
 | `src/components/` | Canvas components: live Biscuit, item art, gift icons, and the full-screen scene stage. |
-| `src/screens/` | Home and onboarding, Customize, Series & odds, Pre-study setup, the Study Room, and the reward flow (You did it, box opening, reveal card). |
+| `src/screens/` | Home and onboarding, Customize, Series & odds, Pre-study setup, the Study Room, the reward flow (You did it, box opening, reveal card), and the Study log (`StudyLog.tsx`: a receipt printed by a little printer, with Week / Month / All time, a bar chart, a monthly paw-stamp card and every session). |
 | `src/components/BlindBox.tsx`, `RewardCard.tsx` | The 3D blind box and the reward card, built from art exported from the Figma file (`src/assets/box/`). |
-| `src/state.ts` | The saved state: owned items, what Biscuit is wearing, goals, the running session and any unopened box. |
+| `src/state.ts` | The saved state: owned items, what Biscuit is wearing, goals, the running session, any unopened box and the study history (each session's length, box, item, subject, and whether it was ended early). |
 
 ### Rules from the designs
 - Study length decides the box: **25 min → Accessory, 50 → Clothing, 60 → Fur colour, 120 → Background**.
