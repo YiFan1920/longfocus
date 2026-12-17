@@ -422,15 +422,15 @@ button.bbox:focus-visible { outline: 3px solid var(--primary); outline-offset: 6
 .room .pet-tip, .room .pet-tip:hover { transition: none; }
 
 /* pixel cursor on the home page (2x images for sharp screens) */
-.home, .home * { cursor: url('./assets/cursor/arrow.png') 0 0, auto; cursor: -webkit-image-set(url('./assets/cursor/arrow.png') 1x, url('./assets/cursor/arrow@2x.png') 2x) 0 0, auto; cursor: image-set(url('./assets/cursor/arrow.png') 1x, url('./assets/cursor/arrow@2x.png') 2x) 0 0, auto; }
-.home button, .home a, .home canvas, .home [role="button"] { cursor: url('./assets/cursor/hand.png') 10 0, pointer; cursor: -webkit-image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; cursor: image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; }
+.home, .home *, .study-log, .study-log * { cursor: url('./assets/cursor/arrow.png') 0 0, auto; cursor: -webkit-image-set(url('./assets/cursor/arrow.png') 1x, url('./assets/cursor/arrow@2x.png') 2x) 0 0, auto; cursor: image-set(url('./assets/cursor/arrow.png') 1x, url('./assets/cursor/arrow@2x.png') 2x) 0 0, auto; }
+.home button, .home a, .home canvas, .home [role="button"], .study-log button { cursor: url('./assets/cursor/hand.png') 10 0, pointer; cursor: -webkit-image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; cursor: image-set(url('./assets/cursor/hand.png') 1x, url('./assets/cursor/hand@2x.png') 2x) 10 0, pointer; }
 /* pop-ups always use the normal ink colour, whatever colour the room behind them is */
 .modal { color: var(--ink); }
 /* lagging pixel cursor with a short ghost trail (PixelCursor.tsx); the real cursor is hidden only on the home page */
 .pixel-cursor { position: fixed; inset: 0; pointer-events: none; z-index: 1000; transition: opacity .15s; }
 .pixel-cursor canvas { position: absolute; left: 0; top: 0; }
 .pixel-cursor img { position: absolute; left: 0; top: 0; image-rendering: pixelated; will-change: transform; }
-html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !important; }
+html.pixel-cursor-on .home, html.pixel-cursor-on .home *, html.pixel-cursor-on .study-log, html.pixel-cursor-on .study-log * { cursor: none !important; }
 /* study room bubbles: slightly see-through, and still */
 .room .pet-tip, .room .study-tip { background: #ffffffcc; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .room .study-tip, .room .study-tip:hover { animation: none; transform: none; transition: none; }

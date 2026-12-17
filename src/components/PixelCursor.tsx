@@ -16,7 +16,7 @@ const CLICKABLE = 'button, a, canvas, [role="button"], input, label';
 interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; col: string }
 
 /**
- * Pixel cursor for the home page: the arrow (or hand over things you can click) eases after the mouse and
+ * Pixel cursor for the home page and the study log: the arrow (or hand over things you can click) eases after the mouse and
  * leaves a trail of soft grey pixel specks that drift and fade.
  * Only on devices with a mouse, and not when reduced motion is on; otherwise the plain pixel cursor from styles.css is used.
  */
@@ -47,7 +47,7 @@ export function PixelCursor({ active }: { active: boolean }) {
       target.x = e.clientX; target.y = e.clientY;
       if (!started) { pos.x = last.x = target.x; pos.y = last.y = target.y; started = true; }
       const t = e.target as Element | null;
-      const onHome = !!t?.closest?.('.home');
+      const onHome = !!t?.closest?.('.home, .study-log');
       if (onHome !== shown) { shown = onHome; el.style.opacity = onHome ? '1' : '0'; }
       setKind(t?.closest?.(CLICKABLE) ? 'hand' : 'arrow');
     };

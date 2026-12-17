@@ -153,7 +153,7 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
     <button className="btn btn-light log-back" onClick={onClose}>← Home</button>
     <header className="log-head">
       <h1>Your study log</h1>
-      <p>Every minute you spent with Biscuit, printed fresh.</p>
+      <p>Every minute you spent with Biscuit.</p>
       <div className="log-tabs" role="tablist">
         {(['week', 'month', 'all'] as Range[]).map(r => <button key={r} role="tab" aria-selected={view.range === r} className={view.range === r ? 'on' : ''} onClick={() => go({ range: r, offset: 0 })}>{r === 'all' ? 'All time' : r[0].toUpperCase() + r.slice(1)}</button>)}
       </div>
