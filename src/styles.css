@@ -582,11 +582,11 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 
 /* paper: clipped just under the slot so it looks like it comes out of the printer */
 .paper-clip { position: relative; z-index: 1; margin-top: -14px; overflow: hidden; padding: 0 18px 30px; width: 440px; max-width: calc(100vw - 16px); transform: rotate(-1.2deg); transform-origin: 50% 0; }
-.paper-clip.settled { animation: sway .9s ease-out; }
+.paper-clip.settled { animation: sway 1.8s ease-out; }
 .paper-clip.tearing { animation: tear .42s ease-in forwards; overflow: visible; }
-@keyframes sway { 30% { transform: rotate(-2.4deg) } 65% { transform: rotate(-.5deg) } }
+@keyframes sway { 18% { transform: rotate(-4.6deg) } 40% { transform: rotate(1.8deg) } 60% { transform: rotate(-3deg) } 78% { transform: rotate(-.3deg) } 90% { transform: rotate(-1.6deg) } }
 @keyframes tear { to { transform: translate(40px, 160px) rotate(-10deg); opacity: 0 } }
-.receipt.printing { animation: print 1.5s steps(16, end) both; }
+.receipt.printing { animation: print 1.6s cubic-bezier(.33, .1, .25, 1) both; }
 @keyframes print { from { transform: translateY(-100%) } }
 
 .receipt { --zig: 10px; position: relative; background: #FFFDF8; padding: 30px 28px 34px; font-family: var(--pixel); font-size: 20px; line-height: 1.05; color: var(--ink); filter: drop-shadow(0 6px 10px #4A2C1A1f); }

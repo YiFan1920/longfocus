@@ -4,6 +4,7 @@ import { ITEMS, RARITY, SERIES, byId, seriesItems, type SeriesId } from '../engi
 import { useStore, type HistoryEntry } from '../state';
 import { BiscuitStill, ItemArt, outfitOf } from '../components/pixel';
 import { PixelCorners } from '../components/PixelCorners';
+import { track } from '../cloud';
 
 type Range = 'week' | 'month' | 'all';
 interface View { range: Range; offset: number }   // offset: how many weeks / months back (0 = now)
@@ -115,6 +116,8 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
   const [view, setView] = useState<View>({ range: 'week', offset: 0 });
   const [printKey, setPrintKey] = useState(0);
   const [tearing, setTearing] = useState(false);
+  const [flip, setFlip] = useState(0);   // stepping to another week or month: same receipt, new numbers, a little swing
+  const [fresh, setFresh] = useState(true);   // true while this receipt is newly printed (stamps wait for the paper)
   const [printing, setPrinting] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const now = useMemo(() => Date.now(), [printKey]);
@@ -122,22 +125,24 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
   const timer = useRef<number | undefined>(undefined);
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  useEffect(() => { setPrinting(true); const t = setTimeout(() => setPrinting(false), reduced ? 0 : 1600); return () => clearTimeout(t); }, [printKey, reduced]);
+  useEffect(() => { track('study_log_opened', { sessions: history.length }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPrinting(true); const t = setTimeout(() => setPrinting(false), reduced ? 0 : 1650); return () => clearTimeout(t); }, [printKey, reduced]);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
 
   // Switching view: the old receipt tears off, then a new one prints.
   const go = (next: View) => {
     if (tearing || (next.range === view.range && next.offset === view.offset)) return;
+    if (next.range === view.range) { setView(next); setExpanded(false); setFresh(false); setFlip(f => f + 1); return; }
     setTearing(true);
-    timer.current = window.setTimeout(() => { setView(next); setExpanded(false); setTearing(false); setPrintKey(k => k + 1); }, reduced ? 0 : 420);
+    timer.current = window.setTimeout(() => { setView(next); setExpanded(false); setTearing(false); setFresh(true); setPrintKey(k => k + 1); }, reduced ? 0 : 420);
   };
 
   const shown = expanded ? d.entries : d.entries.slice(0, SHOW);
   const groups: { day: number; items: HistoryEntry[] }[] = [];
   for (const h of shown) { const day = dayStart(h.at); const g = groups[groups.length - 1]; if (g?.day === day) g.items.push(h); else groups.push({ day, items: [h] }); }
   const max = Math.max(1, ...d.bars.map(b => b.value));
-  const stampDelay = (i: number) => ({ animationDelay: `${1.5 + i * 0.04}s` });
+  const stampDelay = (i: number) => ({ animationDelay: `${(fresh ? 1.7 : 0.15) + i * 0.04}s` });
   const nowD = new Date(now);
   const hr = nowD.getHours() % 12 || 12, stamp = `${fmtDay(now)} ${nowD.getFullYear()} · ${hr}:${String(nowD.getMinutes()).padStart(2, '0')} ${nowD.getHours() < 12 ? 'AM' : 'PM'}`;
   const left = SERIES_ORDER.map(s => ({ s, n: seriesItems(s).filter(i => !i.starter && !owned.includes(i.id)).length }));
@@ -168,7 +173,7 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
 
       <section className="log-center">
         <div className="printer"><span className="brand-ink">LongFocus</span><i className={'led' + (printing ? ' blink' : '')} /><span className="slot" /></div>
-        <div className={'paper-clip' + (tearing ? ' tearing' : '') + (printing ? '' : ' settled')} key={printKey}>
+        <div className={'paper-clip' + (tearing ? ' tearing' : '') + (printing ? '' : ' settled')} key={printKey + ':' + flip}>
           <article className={'receipt' + (printing ? ' printing' : '')} aria-label={`Study receipt, ${d.title.toLowerCase()}`}>
             <div className="r-head">
               <b className="r-shop">LONGFOCUS STUDY CO.</b>
