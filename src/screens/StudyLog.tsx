@@ -126,7 +126,7 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => { track('study_log_opened', { sessions: history.length }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setPrinting(true); const t = setTimeout(() => setPrinting(false), reduced ? 0 : 1650); return () => clearTimeout(t); }, [printKey, reduced]);
+  useEffect(() => { setPrinting(true); const t = setTimeout(() => setPrinting(false), reduced ? 0 : 1750); return () => clearTimeout(t); }, [printKey, reduced]);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [onClose]);
 
@@ -142,7 +142,7 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
   const groups: { day: number; items: HistoryEntry[] }[] = [];
   for (const h of shown) { const day = dayStart(h.at); const g = groups[groups.length - 1]; if (g?.day === day) g.items.push(h); else groups.push({ day, items: [h] }); }
   const max = Math.max(1, ...d.bars.map(b => b.value));
-  const stampDelay = (i: number) => ({ animationDelay: `${(fresh ? 1.7 : 0.15) + i * 0.04}s` });
+  const stampDelay = (i: number) => ({ animationDelay: `${(fresh ? 1.8 : 0.15) + i * 0.04}s` });
   const nowD = new Date(now);
   const hr = nowD.getHours() % 12 || 12, stamp = `${fmtDay(now)} ${nowD.getFullYear()} · ${hr}:${String(nowD.getMinutes()).padStart(2, '0')} ${nowD.getHours() < 12 ? 'AM' : 'PM'}`;
   const left = SERIES_ORDER.map(s => ({ s, n: seriesItems(s).filter(i => !i.starter && !owned.includes(i.id)).length }));
