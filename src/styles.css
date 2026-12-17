@@ -558,7 +558,7 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 .study-log { min-height: 100%; position: relative; padding: 28px 20px 80px; overflow: hidden; }
 .study-log > * { position: relative; z-index: 1; }
 .study-log > .pixel-corner { position: absolute; z-index: 0; }
-.log-back { position: absolute; top: 18px; left: 20px; min-height: 40px; padding: 8px 18px 8px 14px; font-size: 15px; }
+.log-back { position: absolute; z-index: 3; top: 18px; left: 20px; min-height: 40px; padding: 8px 18px 8px 14px; font-size: 15px; }
 .log-head { text-align: center; padding-top: 22px; }
 .log-head h1 { font-size: clamp(42px, 6vw, 64px); line-height: 1; }
 .log-head p { color: var(--muted); margin: 10px 0 18px; }
