@@ -659,7 +659,7 @@ html.pixel-cursor-on .home, html.pixel-cursor-on .home * { cursor: none !importa
 .polaroid figcaption { margin-top: 12px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 20px; }
 .sticky { position: relative; width: 250px; padding: 26px 22px 20px; box-shadow: 0 6px 12px #4A2C1A1a; color: #4A2C1A; font-size: 15px; }
 .sticky h3 { font-style: italic; font-size: 26px; color: var(--ink); margin-bottom: 8px; }
-.sticky p { margin: 4px 0 0; line-height: 1.15; font-family: 'Caveat', 'Segoe Print', cursive; font-size: 23px; font-weight: 500; }
+.sticky p { margin: 4px 0 0; line-height: 1.15; font-family: 'Gaegu', 'Comic Sans MS', cursive; font-size: 21px; font-weight: 700; letter-spacing: -.04em; word-spacing: -.08em; }
 .sticky.butter { background: #FBF3D0; transform: rotate(-3deg); }
 .sticky.mint { background: #E0F2E7; color: #2F6E44; font-weight: 500; transform: rotate(-2deg); }
 
