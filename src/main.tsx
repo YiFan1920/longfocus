@@ -11,6 +11,7 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/caveat/latin-500.css';
 import './styles.css';
 import App from './App';
 import { initCloud } from './cloud';
