@@ -74,7 +74,7 @@ function compute(view: View, history: HistoryEntry[], now: number) {
   const subj = new Map<string, { name: string; min: number }>();
   for (const h of entries.length ? entries : history) { const k = subjectKey(h.subject); if (!k) continue; const s = subj.get(k) ?? { name: h.subject!.trim(), min: 0 }; s.min += h.minutes; subj.set(k, s); }
   const fav = [...subj.values()].sort((a, b) => b.min - a.min)[0];
-  if (fav) wins.push(`Favourite subject: ${fav.name}`);
+  if (fav) wins.push(`Favourite subject: ${fav.name[0].toUpperCase() + fav.name.slice(1)}`);
   if (history.length >= 3) {
     const when = [0, 0, 0, 0];   // morning, afternoon, evening, night
     for (const h of history) { const hr = new Date(h.at - h.minutes * 60_000).getHours(); when[hr >= 5 && hr < 12 ? 0 : hr >= 12 && hr < 17 ? 1 : hr >= 17 && hr < 22 ? 2 : 3] += h.minutes; }
