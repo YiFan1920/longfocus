@@ -63,7 +63,7 @@ export default function App() {
   </main>;
 
   return <>
-    <PixelCursor active={isHome} />
+    <PixelCursor active={isHome || screen === 'log'} />
     {body}
     {base === 'onboarding' && <Onboarding onDone={() => { setSheet(afterOnboarding); setAfterOnboarding(null); }} />}
     {base === 'customize' && <Customize onClose={() => setSheet(null)} />}
