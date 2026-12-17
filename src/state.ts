@@ -12,6 +12,8 @@ export interface Session {
   pausedAt: number | null;
   pausedMs: number;        // total time spent paused
 }
+/** One study session in the study log. `at` is when it ended. Subjects and ended-early sessions are only saved from the study log update on. */
+export interface HistoryEntry { at: number; minutes: number; series: SeriesId; itemId: string | null; subject?: string; early?: boolean }
 export interface Reward { series: SeriesId; itemId: string | null; minutes: number }
 export interface State {
   version: number;
@@ -27,7 +29,7 @@ export interface State {
   session: Session | null;
   pending: Reward | null;       // a finished session's blind box, waiting to be opened
   lastMinutes: number;
-  history: { at: number; minutes: number; series: SeriesId; itemId: string | null }[];
+  history: HistoryEntry[];
   sound: { music: boolean; ambience: boolean };   // study room music and the scene's background sounds
   giftBoxes: number;            // free blind boxes waiting to be opened (the welcome gift for signing in)
 }
@@ -141,4 +143,11 @@ export const MINUTE_MS = import.meta.env.DEV && typeof location !== 'undefined' 
 export function remainingMs(s: Session, now = Date.now()) {
   const elapsed = (s.pausedAt ?? now) - s.startedAt - s.pausedMs;
   return Math.max(0, s.minutes * MINUTE_MS - elapsed);
+}
+
+/** Note a session that was ended early in the study log (no box). Sessions under a minute aren't kept. */
+export function logEarlyEnd(s: State, ss: Session, now = Date.now()) {
+  const studied = Math.floor(Math.min(ss.minutes * MINUTE_MS, ss.minutes * MINUTE_MS - remainingMs(ss, now)) / MINUTE_MS);
+  if (studied < 1) return;
+  s.history.push({ at: now, minutes: studied, series: ss.series, itemId: null, early: true, ...(ss.subject.trim() ? { subject: ss.subject.trim().slice(0, 60) } : {}) });
 }

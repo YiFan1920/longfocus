@@ -9,8 +9,9 @@ import { PixelCursor } from './components/PixelCursor';
 import { BoxOpening, Reveal, SessionComplete, completeSession } from './screens/Rewards';
 import { AccountCorner, GiftChip, SaveNudge, SignInSheet, WelcomeGift, shouldAutoPrompt } from './components/Account';
 import { cloudEnabled, useAuth } from './cloud';
+import { StudyLog, StudyLogButton } from './screens/StudyLog';
 
-type Screen = 'home' | 'study' | 'complete' | 'opening' | 'reveal';
+type Screen = 'home' | 'study' | 'complete' | 'opening' | 'reveal' | 'log';
 type Sheet = null | 'onboarding' | 'customize' | 'prestudy' | { odds: SeriesId; back: Sheet };
 
 export default function App() {
@@ -41,7 +42,9 @@ export default function App() {
   else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (clearPending(), setScreen('home'))} />;
   else if (screen === 'opening' && pending) body = <BoxOpening onRevealed={() => setScreen('reveal')} />;
   else if (screen === 'reveal' && pending) body = <Reveal onDone={() => setScreen('home')} footer={<SaveNudge onSignIn={() => setSignin('reward')} />} />;
+  else if (screen === 'log') body = <StudyLog onClose={() => setScreen('home')} />;
   else isHome = true, body = <main className="home">
+    <StudyLogButton onOpen={() => setScreen('log')} />
     <AccountCorner onSignIn={() => setSignin('button')} />
     <h1>LongFocus</h1>
     <p className="tag">Focus to earn blindboxes. Dress up your little dachshund!</p>

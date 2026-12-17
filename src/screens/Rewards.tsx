@@ -22,7 +22,7 @@ export function completeSession() {
     st.session = null;
     st.pending = { series: s.series, itemId: item?.id ?? null, minutes: s.minutes };
     if (item) st.owned.push(item.id);
-    st.history.push({ at: Date.now(), minutes: s.minutes, series: s.series, itemId: item?.id ?? null });
+    st.history.push({ at: Date.now(), minutes: s.minutes, series: s.series, itemId: item?.id ?? null, ...(s.subject.trim() ? { subject: s.subject.trim().slice(0, 60) } : {}) });
   });
 }
 
