@@ -1,9 +1,9 @@
 // The Christmas letter: an envelope whose flap swings, a card that slides out and opens, typewritten words, and a gold wax seal.
 // Every step is a "phase"; the movement between phases is CSS (see christmas.css), so the same letter plays forwards (writing) and back (reading).
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { BiscuitCanvas, outfitOf } from './pixel';
+import { BiscuitCanvas, outfitOf } from '../components/pixel';
 import { PawPrint, PixelTree } from './Festive';
-import { NOTE_MAX, type Look } from '../gifts';
+import { NOTE_MAX, type Look } from './gifts';
 
 export type Phase =
   | 'drift'                                  // closed envelope, swaying down

@@ -4,8 +4,8 @@ import { setState, useStore } from '../state';
 import { BiscuitCanvas, FurSwatch, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
 import { BlindBox, useViewport } from '../components/BlindBox';
 import { AutoHeight } from '../components/AutoHeight';
-import { christmasOn } from '../gifts';
-import { XmasHint } from './Christmas';
+import { christmasOn } from '../christmas/gifts';   // XMAS
+import { XmasHint } from '../christmas/Christmas';   // XMAS
 import { PixelCorners } from '../components/PixelCorners';
 
 /** Closing with a short fade: returns [closing, close]. Pass closing to <Modal> and use close() for every way out. */
@@ -138,6 +138,7 @@ export function OddsModal({ initial, onClose: done, stacked = false }: { initial
         <div><div className="eyebrow">{BOXES[s].minutes ? `${BOXES[s].minutes}-min blind box` : 'Limited blind box'} · what could be inside</div><h2>{BOXES[s].name} Series</h2></div></div>
       <Close onClick={onClose} />
     </div>
+    {/* XMAS: the Christmas tab */}
     <div className="tabs" role="tablist">{([...(christmasOn() || initial === 'christmas' ? ['christmas'] : []), ...SERIES_IDS] as BoxId[]).map(id => <button key={id} role="tab" aria-selected={id === s} className={id === s ? 'on' : ''} onClick={() => setS(id)}><GiftIcon series={id} size={16} />{BOXES[id].name} {BOXES[id].minutes > 0 && <small>{BOXES[id].minutes}m</small>}</button>)}</div>
     <div className="label" style={{ marginTop: 0 }}>You own {have} of {items.length}<span className="progress">{items.map((_, k) => <i key={k} className={k < have ? 'on' : ''} />)}</span></div>
     <div className="grid">{items.map(it => <OddCard key={it.id} item={it} owned={owned.includes(it.id)} />)}</div>
@@ -216,7 +217,7 @@ export function PreStudy({ onClose: done, onStart, onSeries }: { onClose: () => 
     })}</div>
     <div className="hint">✦ {complete ? <>You've collected the whole <b>{SERIES[series].name} Series</b>. You can still study for {SERIES[series].minutes} minutes for the focus.</> :
       <>Finish to earn a <b>{SERIES[series].box}</b> with one random {SERIES[series].name.toLowerCase()} item.</>}</div>
-    <XmasHint />
+    <XmasHint />{/* XMAS */}
     {series === 'background' && <MoreScenesSoon compact />}
     {!complete && <>
       <div className="label">Could be inside <button className="link" onClick={() => onSeries(series)}>See full list →</button></div>

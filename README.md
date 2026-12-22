@@ -37,10 +37,11 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 
 ### Christmas event (until 5 January)
 - Every finished session also earns a **Christmas Blind Box** (`state.xmasBoxes`) to keep or gift. Its nine items are in `src/engine/christmas.ts` (`set: 'christmas'`), drawn only from the Christmas box.
-- Gifting (`src/gifts.ts`, `src/screens/Christmas.tsx`): a gift is only a link, `/gift#<code>`. Names, note and study minutes are inside the code, after the `#`, so they never reach a server and there is no database table. Anyone with the link can open it, once per browser.
-- `src/components/Letter.tsx` + `src/christmas.css`: the letter, moved along by "phases" (drift, open, rise, write, fold, tuck, close, pour, press, lift, sealed; reading adds front and crack).
-- `public/gift.html` holds the chat preview (`og-gift.jpg`) and passes the code to the app. `src/picture.ts` draws the 1080 x 1920 Stories picture.
-- The end date is `ENDS` in `src/gifts.ts`. After it, no new boxes are earned, but sent gifts still open.
+- Gifting (`src/christmas/gifts.ts`, `Christmas.tsx`): a gift is only a link, `/gift#<code>`. Names, note and study minutes are inside the code, after the `#`, so they never reach a server and there is no database table. Anyone with the link can open it, once per browser.
+- `src/christmas/Letter.tsx` + `christmas.css`: the letter, moved along by "phases" (drift, open, rise, write, fold, tuck, close, pour, press, lift, sealed; reading adds front and crack).
+- `public/gift.html` holds the chat preview (`og-gift.jpg`) and passes the code to the app. `src/christmas/picture.ts` draws the 1080 x 1920 Stories picture.
+- The end date is `ENDS` in `src/christmas/gifts.ts`. After it the event switches itself off: no new boxes, snow or notes, but boxes already earned and gifts already sent still open.
+- **Taking the code out:** follow `src/christmas/REMOVE.md`. Everything lives in `src/christmas/`; the few lines elsewhere are marked `XMAS`.
 
 ### Music and room sounds
 - `src/audio.ts` plays each scene's song plus its room sounds (Web Audio). Files live in `public/audio/`: `<scene>_song.mp3`, `<scene>_bed.mp3` (a 90 s loop with 2 s of wrap-around tail, overlap-looped so it never clicks) and timed sounds such as `busstop_train.mp3` that play exactly when the scene shows the train or the vending machine visitor.

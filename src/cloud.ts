@@ -2,7 +2,7 @@
 // Everything here is optional: without VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY the app works exactly as before (browser-only saves, no tracking).
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { useSyncExternalStore } from 'react';
-import { PREVIEW_HOST, dropTestGrants, freshState, getState, replaceState, setState, subscribe, type State } from './state';
+import { PREVIEW_HOST, dropTestGrants, freshState, getState, knownBox, replaceState, setState, subscribe, type State } from './state';
 
 // The project URL and publishable key are public by design (the database rules in supabase/schema.sql keep data safe).
 // Accept the address in any form people copy it in (e.g. ".../rest/v1/"): Supabase needs just the project root.
@@ -123,11 +123,11 @@ export function merge(local: State, cloud: State | null): State {
     ...local, ...cloud,
     owned, history,
     session: local.session ?? cloud.session,
-    pending: local.pending ?? cloud.pending,
+    pending: local.pending ?? knownBox(cloud.pending),
     onboarded: local.onboarded || cloud.onboarded,
     giftBoxes: Math.max(local.giftBoxes ?? 0, cloud.giftBoxes ?? 0),
-    xmasBoxes: (local.xmasBoxes ?? []).length >= (cloud.xmasBoxes ?? []).length ? local.xmasBoxes ?? [] : cloud.xmasBoxes,
-    giftsClaimed: Array.from(new Set([...(cloud.giftsClaimed ?? []), ...(local.giftsClaimed ?? [])])),
+    xmasBoxes: (local.xmasBoxes ?? []).length >= (cloud.xmasBoxes ?? []).length ? local.xmasBoxes ?? [] : cloud.xmasBoxes,   // XMAS
+    giftsClaimed: Array.from(new Set([...(cloud.giftsClaimed ?? []), ...(local.giftsClaimed ?? [])])),   // XMAS
     version: Math.max(local.version, cloud.version),
   };
 }

@@ -5,9 +5,9 @@ import { getState, setState, useStore } from '../state';
 import { track, useAuth } from '../cloud';
 import { BlindBox } from '../components/BlindBox';
 import { BiscuitCanvas, GiftIcon, outfitOf } from '../components/pixel';
-import { Snow } from '../components/Festive';
-import { Letter, type Phase } from '../components/Letter';
-import { LAST_DAY, NAME_MAX, christmasOn, clearInbox, giftUrl, inbox, lastFrom, newGiftId, saveFrom, saveSent, sentGifts, takeBox, type Gift, type Look } from '../gifts';
+import { Snow } from './Festive';
+import { Letter, type Phase } from './Letter';
+import { LAST_DAY, NAME_MAX, christmasOn, clearInbox, giftUrl, inbox, lastFrom, newGiftId, saveFrom, saveSent, sentGifts, takeBox, type Gift, type Look } from './gifts';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Play phases one after another, calmly. Stops if the screen closes. */
@@ -162,7 +162,7 @@ export function ReceiveGift({ gift, onOpen, onDone }: { gift: Gift; onOpen: () =
   const leave = () => { clearInbox(); onDone(); };
   const foot = phase === 'sealed' ? <><h1>A Christmas gift for {gift.to}</h1><p>from {gift.from}, who studied {gift.minutes} minutes to earn it</p><div className="evening-actions"><button className="btn btn-gold" onClick={open}>Open the letter</button></div></>
     : done ? <div className="late">{mine || used || none
-        ? <><p>{mine ? `This is how ${gift.to} will see your gift.` : used ? 'You\'ve already opened this gift.' : 'You already have every Christmas item!'}</p><div className="evening-actions"><button className="btn btn-gold" onClick={leave}>Back home</button></div></>
+        ? <><p>{mine ? `Just a preview, since you sent this one. ${gift.to} will get an “Open your gift” button here.` : used ? 'You\'ve already opened this gift.' : 'You already have every Christmas item!'}</p><div className="evening-actions"><button className="btn btn-gold" onClick={leave}>Back home</button></div></>
         : <><p>{gift.from} studied <b>{gift.minutes} minutes</b> to get you this.</p><div className="evening-actions"><button className="btn btn-gold" onClick={unwrap}>Open your gift</button></div></>}</div>
     : phase === 'write' ? <button className="evening-link" onClick={() => setShown(text.length)}>Skip</button> : <p className="hush">&nbsp;</p>;
   return <Evening label={`A Christmas gift from ${gift.from}`} hill={phase === 'sealed'} foot={foot}
@@ -171,14 +171,14 @@ export function ReceiveGift({ gift, onOpen, onDone }: { gift: Gift; onOpen: () =
 }
 
 /* ---------- Home page ---------- */
-export function ChristmasChip({ onBox, onResend, onInbox, onStudy }: { onBox: () => void; onResend: () => void; onInbox: () => void; onStudy: () => void }) {
+export function ChristmasChip({ onBox, onResend, onInbox }: { onBox: () => void; onResend: () => void; onInbox: () => void }) {
   const n = useStore(s => s.xmasBoxes.length), waiting = inbox(), sent = sentGifts()[0], on = christmasOn();
-  if (!n && !waiting && !on) return null;
+  if (!n && !waiting && !(sent && on)) return null;
   return <div className="xmas-chips">
-    {waiting && <button className="xmas-chip strong" onClick={onInbox}><GiftIcon series="christmas" size={20} />A gift from {waiting.from} is waiting</button>}
-    {n > 0 ? <button className="xmas-chip strong" onClick={onBox}><GiftIcon series="christmas" size={20} />{n} Christmas box{n > 1 ? 'es' : ''} to keep or gift</button>
-      : on && !waiting && <button className="xmas-chip" onClick={onStudy}><GiftIcon series="christmas" size={20} />Finish a session, gift a friend a Christmas box</button>}
+    {waiting && <button className="xmas-chip" onClick={onInbox}><GiftIcon series="christmas" size={20} />A gift from {waiting.from} is waiting</button>}
+    {n > 0 && <button className="xmas-chip" onClick={onBox}><GiftIcon series="christmas" size={20} />{n} Christmas box{n > 1 ? 'es' : ''} to keep or gift</button>}
     {sent && on && <button className="xmas-link" onClick={onResend}>Send {sent.to}'s gift link again</button>}
   </div>;
 }
+/** The green note in the study set-up. */
 export const XmasHint = () => christmasOn() ? <div className="hint xmas-hint"><GiftIcon series="christmas" size={18} /><span>Until {LAST_DAY}, every finished session also earns a <b>Christmas Blind Box</b> to keep or gift.</span></div> : null;

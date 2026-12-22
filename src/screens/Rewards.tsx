@@ -6,9 +6,9 @@ import { BlindBox, useViewport, type BoxMode } from '../components/BlindBox';
 import { RewardCard } from '../components/RewardCard';
 import { PixelCorners } from '../components/PixelCorners';
 import { track } from '../cloud';
-import { christmasOn } from '../gifts';
-import { Snow } from '../components/Festive';
-import { savePicture } from '../picture';
+import { christmasOn } from '../christmas/gifts';   // XMAS
+import { Snow } from '../christmas/Festive';   // XMAS
+import { savePicture } from '../christmas/picture';   // XMAS
 
 const CONF = ['#F2A0B4', '#F6C94F', '#7CC08F', '#7EA3E0'];
 function Confetti() {
@@ -25,13 +25,13 @@ export function completeSession() {
     st.session = null;
     st.pending = { series: s.series, itemId: item?.id ?? null, minutes: s.minutes };
     if (item) st.owned.push(item.id);
-    if (christmasOn()) st.xmasBoxes.push(s.minutes);   // the Christmas event: one more box, to keep or gift
+    if (christmasOn()) st.xmasBoxes.push(s.minutes);   // XMAS: one more box, to keep or gift
     st.history.push({ at: Date.now(), minutes: s.minutes, series: s.series, itemId: item?.id ?? null, ...(s.subject.trim() ? { subject: s.subject.trim().slice(0, 60) } : {}) });
   });
 }
 
 export function SessionComplete({ onOpen }: { onOpen: () => void }) {
-  const p = useStore(s => s.pending)!, xmas = useStore(s => s.xmasBoxes.length) > 0 && christmasOn();
+  const p = useStore(s => s.pending)!, xmas = useStore(s => s.xmasBoxes.length) > 0 && christmasOn();   // XMAS
   return <div className="celebrate"><Confetti />
     <div className="done-card">
       <h1>You did it!</h1>
@@ -63,7 +63,7 @@ export function BoxOpening({ onRevealed }: { onRevealed: () => void }) {
     at(2750, onRevealed);
   };
   const boxH = Math.max(280, Math.min(660, h - 250, (w - 20) * 660 / 560));
-  const xmas = p.series === 'christmas';
+  const xmas = p.series === 'christmas';   // XMAS
   return <div className={'celebrate opening-screen' + (xmas ? ' xmas' : '')}>
     {xmas ? <Snow /> : <PixelCorners />}
     <div className="spotlight" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function Reveal({ onDone, onSendBack, footer }: { onDone: () => void; onS
   };
   const lucky = { regular: 'A lovely find!', rare: 'A Rare find!', super: 'Super Rare! Wow!', secret: 'The Secret item!!' }[item.rarity];
   const cardW = Math.max(240, Math.min(440, w - 40, (h - 290) * 440 / 560));
-  const xmas = p.series === 'christmas';
+  const xmas = p.series === 'christmas';   // XMAS
   return <div className={'celebrate' + (xmas ? ' xmas' : '')}>{xmas ? <Snow /> : <><PixelCorners /><Confetti /></>}<div className="flash out" aria-hidden="true" /><div className="reveal">
     <h1>{p.from ? `A gift from ${p.from}` : 'You got something new!'}</h1>
     <RewardCard item={item} outfit={outfitOf({ ...eq, fur: item.series === 'fur' ? item.id : eq.fur })} width={cardW} />
@@ -101,6 +101,7 @@ export function Reveal({ onDone, onSendBack, footer }: { onDone: () => void; onS
       <button className="btn btn-dark" onClick={() => finish(true)}>{item.series === 'background' ? 'Use Now' : 'Equip Now'}</button>
       <button className="btn btn-light" onClick={() => finish(false)}>Maybe Later</button>
     </div>
+    {/* XMAS: picture for Stories, send one back */}
     {p.from && <div className="reveal-links">
       <button className="evening-link" onClick={() => void savePicture(item, outfitOf({ ...eq, [item.series]: item.id }), p.from!, p.minutes)}>Save a picture for Stories</button>
       {christmasOn() && onSendBack && <button className="evening-link" onClick={() => { finish(true); onSendBack(); }}>Send one back</button>}
