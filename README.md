@@ -35,6 +35,13 @@ Progress is saved in the browser (localStorage), so there are no accounts yet.
 - Series & odds open only from **See full list** in the pre-study setup.
 - Biscuit always sits on the shared seat line: drawn at 10 screen pixels per sprite pixel from (500, 340) on the 1440 x 900 stage, so every background must put its seat there.
 
+### Christmas event (until 5 January)
+- Every finished session also earns a **Christmas Blind Box** (`state.xmasBoxes`) to keep or gift. Its nine items are in `src/engine/christmas.ts` (`set: 'christmas'`), drawn only from the Christmas box.
+- Gifting (`src/gifts.ts`, `src/screens/Christmas.tsx`): a gift is only a link, `/gift#<code>`. Names, note and study minutes are inside the code, after the `#`, so they never reach a server and there is no database table. Anyone with the link can open it, once per browser.
+- `src/components/Letter.tsx` + `src/christmas.css`: the letter, moved along by "phases" (drift, open, rise, write, fold, tuck, close, pour, press, lift, sealed; reading adds front and crack).
+- `public/gift.html` holds the chat preview (`og-gift.jpg`) and passes the code to the app. `src/picture.ts` draws the 1080 x 1920 Stories picture.
+- The end date is `ENDS` in `src/gifts.ts`. After it, no new boxes are earned, but sent gifts still open.
+
 ### Music and room sounds
 - `src/audio.ts` plays each scene's song plus its room sounds (Web Audio). Files live in `public/audio/`: `<scene>_song.mp3`, `<scene>_bed.mp3` (a 90 s loop with 2 s of wrap-around tail, overlap-looped so it never clicks) and timed sounds such as `busstop_train.mp3` that play exactly when the scene shows the train or the vending machine visitor.
 - Songs: Midnight Stacks (library, "Lofi Midnight Club" by Alex Morgan), Last Bus Blossoms (bus stop, "Lofi Cocktail Bar" by Alex Morgan), Golden Hour Window (twilight, "Beautiful Lofi" by ZephiraMusic). Plain colour rooms are quiet.

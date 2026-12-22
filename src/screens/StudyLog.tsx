@@ -145,6 +145,7 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
   const stampDelay = (i: number) => ({ animationDelay: `${(fresh ? 1.8 : 0.15) + i * 0.04}s` });
   const nowD = new Date(now);
   const hr = nowD.getHours() % 12 || 12, stamp = `${fmtDay(now)} ${nowD.getFullYear()} · ${hr}:${String(nowD.getMinutes()).padStart(2, '0')} ${nowD.getHours() < 12 ? 'AM' : 'PM'}`;
+  const total = ITEMS.filter(i => !i.set || owned.includes(i.id)).length;   // limited Christmas items only count once you own them
   const left = SERIES_ORDER.map(s => ({ s, n: seriesItems(s).filter(i => !i.starter && !owned.includes(i.id)).length }));
   const noun = view.range === 'week' ? 'week' : view.range === 'month' ? 'month' : 'time';
 
@@ -230,8 +231,8 @@ export function StudyLog({ onClose }: { onClose: () => void }) {
             <div className="r-label"><b>EARNED THIS {noun === 'time' ? 'FAR' : noun.toUpperCase()}</b><span>{d.earned.length ? `${d.earned.length} new` : ''}</span></div>
             {d.earned.length ? <div className="stickers">{d.earned.map((it, i) => <span key={it!.id} className="sticker" title={it!.name} style={{ rotate: [3, -3, 5, -2, 4][i % 5] + 'deg', ...stampDelay(i + 6) }}><ItemArt item={it!} size={it!.series === 'background' ? 30 : 34} /></span>)}</div>
               : <p className="r-empty">NOTHING YET. FINISH A SESSION TO WIN A BOX.</p>}
-            <div className="r-label small"><span>COLLECTION</span><b>{owned.length} / {ITEMS.length}</b></div>
-            <div className="pips">{ITEMS.map((_, i) => <i key={i} className={i < owned.length ? 'on' : ''} />)}</div>
+            <div className="r-label small"><span>COLLECTION</span><b>{owned.length} / {total}</b></div>
+            <div className="pips">{Array.from({ length: total }, (_, i) => <i key={i} className={i < owned.length ? 'on' : ''} />)}</div>
             <hr className="solid" />
             <div className="r-foot">
               <em>Thank you for studying!</em>

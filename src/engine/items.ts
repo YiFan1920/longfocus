@@ -1,9 +1,13 @@
 // Every collectable in LongFocus. Pixel art is in Biscuit's own pixel grid (see engine/biscuit.js).
 // Odds follow the Figma "Series & odds" pop-ups: Regular 16%, Rare 7%, Super Rare 5%, Secret 1% per item.
+import { CHRISTMAS } from './christmas';
+
 export type Rarity = 'regular' | 'rare' | 'super' | 'secret';
 export type SeriesId = 'accessory' | 'clothing' | 'fur' | 'background';
+/** Every kind of blind box: the four series, plus the limited Christmas box (which mixes accessories and clothing). */
+export type BoxId = SeriesId | 'christmas';
 export type Px = [number, number, string][];
-export interface Item { id: string; name: string; series: SeriesId; rarity: Rarity; px?: Px; pattern?: (u: number, v: number) => string; trim?: string; fur?: Fur; scene?: string; starter?: boolean; }
+export interface Item { id: string; name: string; series: SeriesId; rarity: Rarity; px?: Px; pattern?: (u: number, v: number) => string; trim?: string; fur?: Fur; scene?: string; starter?: boolean; set?: 'christmas'; }
 export interface Fur { B: string; K: string; T: string; U: string; pattern?: (u: number, v: number) => string | null; }
 
 export const RARITY: Record<Rarity, { label: string; odds: number; colour: string; soft: string }> = {
@@ -17,6 +21,9 @@ export const SERIES: Record<SeriesId, { name: string; box: string; minutes: numb
   clothing: { name: 'Clothing', box: 'Clothing Blind Box', minutes: 50, colour: '#4C6FBF', soft: '#E3E9F8', deep: '#2D44A8' },
   fur: { name: 'Fur colour', box: 'Fur Colour Blind Box', minutes: 60, colour: '#4E9A66', soft: '#E2F1E6', deep: '#2F6E44' },
   background: { name: 'Background', box: 'Background Blind Box', minutes: 120, colour: '#7A5AC8', soft: '#ECE6F8', deep: '#5A3CA8' },
+};
+export const BOXES: Record<BoxId, { name: string; box: string; minutes: number; colour: string; soft: string; deep: string }> = {
+  ...SERIES, christmas: { name: 'Christmas', box: 'Christmas Blind Box', minutes: 0, colour: '#3F8A5B', soft: '#E3F1E8', deep: '#C8393A' },
 };
 const ell = (cx: number, cy: number, rx: number, ry: number) => (u: number, v: number) => ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < 1;
 
@@ -53,17 +60,21 @@ export const ITEMS: Item[] = [
   { id: 'library', name: 'The Grand Library', series: 'background', rarity: 'regular', starter: true, scene: 'library' },
   { id: 'bus-stop', name: 'Cherry Blossom Bus Stop', series: 'background', rarity: 'regular', scene: 'busstop' },
   { id: 'twilight', name: 'Window Seat at Twilight', series: 'background', rarity: 'regular', scene: 'tatami' },
+  ...CHRISTMAS,
 ];
 export const byId = (id: string | null | undefined) => ITEMS.find(i => i.id === id);
-export const seriesItems = (s: SeriesId) => ITEMS.filter(i => i.series === s);
+/** Which blind box an item comes from. */
+export const boxOf = (i: Item): BoxId => i.set ?? i.series;
+/** What a blind box can hold. Christmas items are only in the Christmas box, never in the everyday ones. */
+export const seriesItems = (s: BoxId) => ITEMS.filter(i => boxOf(i) === s);
 /** Odds for one item, as shown in the series pop-ups. A series with only a few items shares 100% between them. */
 export function oddsOf(item: Item) {
-  const all = seriesItems(item.series).filter(i => !i.starter);
+  const all = seriesItems(boxOf(item)).filter(i => !i.starter);
   const total = all.reduce((a, i) => a + RARITY[i.rarity].odds, 0);
   return total >= 99 ? RARITY[item.rarity].odds : Math.round(RARITY[item.rarity].odds / total * 100);
 }
 /** Open a blind box: pick one item you don't own yet, weighted by rarity. Returns null when the series is complete. */
-export function rollBox(series: SeriesId, owned: string[], rand = Math.random) {
+export function rollBox(series: BoxId, owned: string[], rand = Math.random) {
   const pool = seriesItems(series).filter(i => !i.starter && !owned.includes(i.id));
   if (!pool.length) return null;
   const total = pool.reduce((a, i) => a + RARITY[i.rarity].odds, 0);

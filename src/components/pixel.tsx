@@ -1,7 +1,7 @@
 import { THUMBS } from '../scenes/images';
 import { useEffect, useRef } from 'react';
 import { Biscuit, drawStill } from '../engine/biscuit.js';
-import { byId, SERIES, type Item, type SeriesId } from '../engine/items';
+import { byId, BOXES, type BoxId, type Item } from '../engine/items';
 import type { State } from '../state';
 
 export interface Outfit { fur: NonNullable<Item['fur']>; clothing: Item | null; accessory: Item | null }
@@ -70,8 +70,8 @@ const GIFT = [
   '..rr..rr..', '...rrrr...', 'LLLLrrLLLL', 'LLLLrrLLLL', '.BBBrrBBB.', '.BBBrrBBB.', '.BBBrrBBB.', '.BBBrrBBB.', '.BBBrrBBB.', '.DDDrrDDD.',
 ];
 /** The little pixel gift box in each series colour. */
-export function GiftIcon({ series, size = 28 }: { series: SeriesId; size?: number }) {
-  const s = SERIES[series];
+export function GiftIcon({ series, size = 28 }: { series: BoxId; size?: number }) {
+  const s = BOXES[series];
   const col: Record<string, string> = { r: s.deep, L: lighten(s.colour), B: s.colour, D: s.deep };
   const px = size / 10;
   return <svg width={size} height={size} viewBox="0 0 10 10" shapeRendering="crispEdges" aria-hidden="true">
