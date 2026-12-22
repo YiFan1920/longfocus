@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SERIES, type SeriesId } from './engine/items';
+import { BOXES, type BoxId } from './engine/items';
 import { TESTING, getState, resetAll, setState, useStore } from './state';
 import { BiscuitCanvas, GiftIcon, outfitOf } from './components/pixel';
 import { Customize, OddsModal, Onboarding, PreStudy } from './screens/Modals';
@@ -10,17 +10,25 @@ import { BoxOpening, Reveal, SessionComplete, completeSession } from './screens/
 import { AccountCorner, GiftChip, SaveNudge, SignInSheet, WelcomeGift, shouldAutoPrompt } from './components/Account';
 import { cloudEnabled, useAuth } from './cloud';
 import { StudyLog, StudyLogButton } from './screens/StudyLog';
+import { ChristmasBox, ChristmasChip, ReceiveGift, ResendGift, WriteGift } from './screens/Christmas';
+import { Snow } from './components/Festive';
+import { christmasOn, inbox } from './gifts';
 
-type Screen = 'home' | 'study' | 'complete' | 'opening' | 'reveal' | 'log';
-type Sheet = null | 'onboarding' | 'customize' | 'prestudy' | { odds: SeriesId; back: Sheet };
+type Screen = 'home' | 'study' | 'complete' | 'opening' | 'reveal' | 'log' | 'xmas' | 'write' | 'resend' | 'gift';
+type Sheet = null | 'onboarding' | 'customize' | 'prestudy' | { odds: BoxId; back: Sheet };
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(() => getState().session ? 'study' : 'home');
+  const [screen, setScreen] = useState<Screen>(() => getState().session ? 'study' : inbox() ? 'gift' : 'home');
   // Everyone lands on the home page. First-timers see the onboarding when they first press Start Studying, then carry on to set-up.
   const [sheet, setSheet] = useState<Sheet>(null);
   const [afterOnboarding, setAfterOnboarding] = useState<Sheet>(null);
   const startStudying = () => { if (getState().onboarded) setSheet('prestudy'); else { setAfterOnboarding('prestudy'); setSheet('onboarding'); } };
   const eq = useStore(s => s.equipped), pending = useStore(s => s.pending);
+  const xmasBoxes = useStore(s => s.xmasBoxes.length);
+  // After a session's own box: on to the Christmas box, if there is one to keep or gift.
+  const afterReward = () => setScreen(pending?.series !== 'christmas' && getState().xmasBoxes.length && christmasOn() ? 'xmas' : 'home');
+  const goStudy = () => { setScreen('home'); startStudying(); };
+  const friendGift = screen === 'gift' ? inbox() : null;
   const finish = useCallback(() => { cueNow(); completeSession(); setScreen('complete'); }, []);
   // Accounts: the sign-in pop-up (also shown by itself once per visit to signed-out people), and the welcome gift.
   const { ready, user } = useAuth();
@@ -33,17 +41,22 @@ export default function App() {
     const t = setTimeout(() => { if (shouldAutoPrompt()) setSignin('auto'); }, 700);
     return () => clearTimeout(t);
   }, [ready, user, screen, sheet, signin]);
-  const openOdds = (s: SeriesId) => setSheet(prev => ({ odds: s, back: prev && typeof prev === 'object' ? prev.back : prev }));
+  const openOdds = (s: BoxId) => setSheet(prev => ({ odds: s, back: prev && typeof prev === 'object' ? prev.back : prev }));
 
   // The odds pop-up opens on top of whatever sheet it came from, which stays open underneath.
   const base = sheet && typeof sheet === 'object' ? sheet.back : sheet;
   let body: React.ReactNode, isHome = false;
   if (screen === 'study' && getState().session) body = <StudyRoom onFinish={finish} onQuit={() => setScreen('home')} />;
-  else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (clearPending(), setScreen('home'))} />;
+  else if (screen === 'complete' && pending) body = <SessionComplete onOpen={() => pending.itemId ? setScreen('opening') : (clearPending(), afterReward())} />;
   else if (screen === 'opening' && pending) body = <BoxOpening onRevealed={() => setScreen('reveal')} />;
-  else if (screen === 'reveal' && pending) body = <Reveal onDone={() => setScreen('home')} footer={<SaveNudge onSignIn={() => setSignin('reward')} />} />;
+  else if (screen === 'reveal' && pending) body = <Reveal onDone={afterReward} onSendBack={goStudy} footer={<SaveNudge onSignIn={() => setSignin('reward')} />} />;
   else if (screen === 'log') body = <StudyLog onClose={() => setScreen('home')} />;
+  else if (screen === 'xmas' && xmasBoxes) body = <ChristmasBox onGift={() => setScreen('write')} onOpen={() => setScreen('opening')} onOdds={() => openOdds('christmas')} onClose={() => setScreen('home')} />;
+  else if (screen === 'write') body = <WriteGift onDone={() => setScreen('home')} onStudy={goStudy} />;
+  else if (screen === 'resend') body = <ResendGift onDone={() => setScreen('home')} onStudy={goStudy} />;
+  else if (friendGift) body = <ReceiveGift gift={friendGift} onOpen={() => setScreen('opening')} onDone={() => setScreen('home')} />;
   else isHome = true, body = <main className="home">
+    {christmasOn() && <Snow colour="#C9DCEB" density={.5} />}
     <StudyLogButton onOpen={() => setScreen('log')} />
     <AccountCorner onSignIn={() => setSignin('button')} />
     <h1>LongFocus</h1>
@@ -56,10 +69,11 @@ export default function App() {
       <button className="btn btn-dark" onClick={startStudying}>Start Studying →</button>
       <button className="btn btn-light" onClick={() => setSheet('onboarding')}>See how it works</button>
     </div>
+    <ChristmasChip onBox={() => setScreen('xmas')} onResend={() => setScreen('resend')} onInbox={() => setScreen('gift')} onStudy={startStudying} />
     <GiftChip onOpen={() => setGift(true)} />
     <a className="home-privacy" href="./privacy.html">Privacy</a>
-    {TESTING && <div className="test-tools"><ResetButton /></div>}
-    {pending?.itemId && <div className="pending"><GiftIcon series={pending.series} size={34} /><span>You have an unopened <b>{SERIES[pending.series].box}</b></span><button className="btn btn-dark" style={{ minHeight: 36, padding: '6px 16px' }} onClick={() => setScreen('opening')}>Open</button></div>}
+    {TESTING && <div className="test-tools"><button onClick={() => { setState(s => { s.xmasBoxes.push(50); }); setScreen('xmas'); }} title="Testing only: get a Christmas box without studying">Test · Christmas box</button><ResetButton /></div>}
+    {pending?.itemId && <div className="pending"><GiftIcon series={pending.series} size={34} /><span>You have an unopened <b>{BOXES[pending.series].box}</b></span><button className="btn btn-dark" style={{ minHeight: 36, padding: '6px 16px' }} onClick={() => setScreen('opening')}>Open</button></div>}
   </main>;
 
   return <>

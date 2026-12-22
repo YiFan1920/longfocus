@@ -126,6 +126,8 @@ export function merge(local: State, cloud: State | null): State {
     pending: local.pending ?? cloud.pending,
     onboarded: local.onboarded || cloud.onboarded,
     giftBoxes: Math.max(local.giftBoxes ?? 0, cloud.giftBoxes ?? 0),
+    xmasBoxes: (local.xmasBoxes ?? []).length >= (cloud.xmasBoxes ?? []).length ? local.xmasBoxes ?? [] : cloud.xmasBoxes,
+    giftsClaimed: Array.from(new Set([...(cloud.giftsClaimed ?? []), ...(local.giftsClaimed ?? [])])),
     version: Math.max(local.version, cloud.version),
   };
 }

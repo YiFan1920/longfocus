@@ -2,9 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import front from '../assets/box/front.webp';
 import side from '../assets/box/side.webp';
 import top from '../assets/box/top.webp';
-import { SERIES, type SeriesId } from '../engine/items';
+import xFront from '../assets/xmas/front.webp';
+import xSide from '../assets/xmas/side.webp';
+import xTop from '../assets/xmas/top.webp';
+import { PixelBow } from './Festive';
+import { SERIES, type BoxId } from '../engine/items';
 
-export const BOX_FRONT = front;
+export const BOX_FRONT = front, XMAS_FRONT = xFront;
 
 /** Window size, kept up to date, for fitting the big illustrations on small screens. */
 export function useViewport() {
@@ -32,8 +36,9 @@ export type BoxMode = 'float' | 'idle' | 'shake' | 'open';
  *  float: gentle hover (onboarding) · idle: waits with a little wiggle · shake: about to burst · open: the lid flies off.
  */
 export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind box', series }:
-  { height: number; mode: BoxMode; burst?: boolean; onClick?: () => void; label?: string; series?: SeriesId }) {
-  const k = height / 660;
+  { height: number; mode: BoxMode; burst?: boolean; onClick?: () => void; label?: string; series?: BoxId }) {
+  const k = height / 660, xmas = series === 'christmas';
+  const art = xmas ? { front: xFront, side: xSide, top: xTop } : { front, side, top };
   const inner = <div className="bbox-frame" style={{ transform: `scale(${k})` }}>
     {burst && <PixelBurst />}
     <div className="bbox-shadow" />
@@ -42,22 +47,23 @@ export function BlindBox({ height, mode, burst = false, onClick, label = 'Blind 
       <div className="bbox-motion">
         <div className="bbox-cube">
           <div className="bbox-face bbox-front">
-            <img src={front} alt="" draggable={false} />
-            {series && series !== 'clothing' && <span className="bbox-sticker" style={{ '--c': SERIES[series].colour, '--d': SERIES[series].deep, '--s': SERIES[series].soft } as React.CSSProperties}>{SERIES[series].name}<br />series</span>}
+            <img src={art.front} alt="" draggable={false} />
+            {series && series !== 'clothing' && series !== 'christmas' && <span className="bbox-sticker" style={{ '--c': SERIES[series].colour, '--d': SERIES[series].deep, '--s': SERIES[series].soft } as React.CSSProperties}>{SERIES[series].name}<br />series</span>}
           </div>
-          <img className="bbox-face bbox-side" src={side} alt="" draggable={false} />
+          <img className="bbox-face bbox-side" src={art.side} alt="" draggable={false} />
           {/* The top: two flaps joined by the "LIFT HERE" tear strip. Tearing the strip lets the flaps swing open. */}
           <div className="bbox-face bbox-topplane">
             <div className="bbox-light" />
-            <div className="bbox-flap flap-back"><i style={{ backgroundImage: `url(${top})` }} /><b /></div>
-            <div className="bbox-flap flap-front"><i style={{ backgroundImage: `url(${top})` }} /><b /></div>
-            <div className="bbox-strip"><i style={{ backgroundImage: `url(${top})` }} /><b /></div>
+            <div className="bbox-flap flap-back"><i style={{ backgroundImage: `url(${art.top})` }} /><b /></div>
+            <div className="bbox-flap flap-front"><i style={{ backgroundImage: `url(${art.top})` }} /><b /></div>
+            <div className="bbox-strip"><i style={{ backgroundImage: `url(${art.top})` }} /><b /></div>
           </div>
+          {xmas && <div className="bbox-bow"><PixelBow size={11} /></div>}
         </div>
       </div>
     </div>
   </div>;
-  const cls = 'bbox bbox-' + mode;
+  const cls = 'bbox bbox-' + mode + (xmas ? ' bbox-xmas' : '');
   const size = { width: 560 * k, height: 660 * k };
   return onClick
     ? <button className={cls} style={size} onClick={onClick} aria-label={label} disabled={mode === 'shake' || mode === 'open'}>{inner}</button>

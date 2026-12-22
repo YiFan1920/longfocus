@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ITEMS, RARITY, SERIES, byId, oddsOf, seriesItems, type Item, type SeriesId } from '../engine/items';
+import { BOXES, ITEMS, RARITY, SERIES, byId, oddsOf, seriesItems, type BoxId, type Item, type SeriesId } from '../engine/items';
 import { setState, useStore } from '../state';
 import { BiscuitCanvas, FurSwatch, GiftIcon, ItemArt, outfitOf } from '../components/pixel';
 import { BlindBox, useViewport } from '../components/BlindBox';
 import { AutoHeight } from '../components/AutoHeight';
+import { christmasOn } from '../gifts';
+import { XmasHint } from './Christmas';
 import { PixelCorners } from '../components/PixelCorners';
 
 /** Closing with a short fade: returns [closing, close]. Pass closing to <Modal> and use close() for every way out. */
@@ -124,19 +126,19 @@ const Arrow = () => <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden=
 /** Shown wherever backgrounds are listed while the Background series is still small. */
 export const MoreScenesSoon = ({ compact = false }: { compact?: boolean }) => <div className={'soon-note' + (compact ? ' compact' : '')}><span aria-hidden="true">✨</span>Stay tuned, more backgrounds coming real soon!</div>;
 
-export function OddsModal({ initial, onClose: done, stacked = false }: { initial: SeriesId; onClose: () => void; stacked?: boolean }) {
+export function OddsModal({ initial, onClose: done, stacked = false }: { initial: BoxId; onClose: () => void; stacked?: boolean }) {
   const [closing, onClose] = useClosing(done);
-  const [s, setS] = useState<SeriesId>(initial);
+  const [s, setS] = useState<BoxId>(initial);
   const owned = useStore(st => st.owned);
   const items = seriesItems(s).filter(i => !i.starter);
   const have = items.filter(i => owned.includes(i.id)).length;
-  return <Modal onClose={onClose} className="odds" label={`${SERIES[s].name} series odds`} stacked={stacked} closing={closing}>
+  return <Modal onClose={onClose} className="odds" label={`${BOXES[s].name} series odds`} stacked={stacked} closing={closing}>
     <div className="modal-head">
       <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><GiftIcon series={s} size={48} />
-        <div><div className="eyebrow">{SERIES[s].minutes}-min blind box · what could be inside</div><h2>{SERIES[s].name} Series</h2></div></div>
+        <div><div className="eyebrow">{BOXES[s].minutes ? `${BOXES[s].minutes}-min blind box` : 'Limited blind box'} · what could be inside</div><h2>{BOXES[s].name} Series</h2></div></div>
       <Close onClick={onClose} />
     </div>
-    <div className="tabs" role="tablist">{SERIES_IDS.map(id => <button key={id} role="tab" aria-selected={id === s} className={id === s ? 'on' : ''} onClick={() => setS(id)}><GiftIcon series={id} size={16} />{SERIES[id].name} <small>{SERIES[id].minutes}m</small></button>)}</div>
+    <div className="tabs" role="tablist">{([...(christmasOn() || initial === 'christmas' ? ['christmas'] : []), ...SERIES_IDS] as BoxId[]).map(id => <button key={id} role="tab" aria-selected={id === s} className={id === s ? 'on' : ''} onClick={() => setS(id)}><GiftIcon series={id} size={16} />{BOXES[id].name} {BOXES[id].minutes > 0 && <small>{BOXES[id].minutes}m</small>}</button>)}</div>
     <div className="label" style={{ marginTop: 0 }}>You own {have} of {items.length}<span className="progress">{items.map((_, k) => <i key={k} className={k < have ? 'on' : ''} />)}</span></div>
     <div className="grid">{items.map(it => <OddCard key={it.id} item={it} owned={owned.includes(it.id)} />)}</div>
     {s === 'background' && <MoreScenesSoon />}
@@ -163,8 +165,9 @@ export function Customize({ onClose: done }: { onClose: () => void }) {
   const eq = useStore(s => s.equipped), owned = useStore(s => s.owned);
   const [tab, setTab] = useState<'clothing' | 'accessory'>('clothing');
   const furs = seriesItems('fur').filter(i => owned.includes(i.id));
-  const list = seriesItems(tab).filter(i => owned.includes(i.id));
-  const total = (s: SeriesId) => seriesItems(s).length;
+  const mine = (s: SeriesId) => ITEMS.filter(i => i.series === s && owned.includes(i.id));   // includes Christmas items
+  const list = mine(tab);
+  const total = (s: SeriesId) => seriesItems(s).length + mine(s).filter(i => i.set).length;
   const toggle = (it: Item) => setState(s => { const k = it.series as 'clothing' | 'accessory'; s.equipped[k] = s.equipped[k] === it.id ? null : it.id; });
   const wearing = [byId(eq.clothing), byId(eq.accessory)].filter(Boolean) as Item[];
   return <Modal onClose={onClose} className="customize" label="Customize Biscuit" closing={closing}>
@@ -180,7 +183,7 @@ export function Customize({ onClose: done }: { onClose: () => void }) {
       <div className="furs">{furs.map(f => <button key={f.id} className={'fur' + (eq.fur === f.id ? ' on' : '')} onClick={() => setState(s => { s.equipped.fur = f.id; })} aria-pressed={eq.fur === f.id}>
         <span className="ring"><FurSwatch item={f} size={34} /></span>{f.name}</button>)}</div>
       <div className="seg" role="tablist">
-        {(['clothing', 'accessory'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'clothing' ? 'Clothing' : 'Accessories'} {seriesItems(t).filter(i => owned.includes(i.id)).length}</button>)}
+        {(['clothing', 'accessory'] as const).map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t === 'clothing' ? 'Clothing' : 'Accessories'} {mine(t).length}</button>)}
       </div>
       <div className="label">{tab === 'clothing' ? 'Clothing' : 'Accessories'} <small>{list.length} of {total(tab)}</small></div>
       {list.length ? <div className="grid">{list.map(it => {
@@ -213,6 +216,7 @@ export function PreStudy({ onClose: done, onStart, onSeries }: { onClose: () => 
     })}</div>
     <div className="hint">✦ {complete ? <>You've collected the whole <b>{SERIES[series].name} Series</b>. You can still study for {SERIES[series].minutes} minutes for the focus.</> :
       <>Finish to earn a <b>{SERIES[series].box}</b> with one random {SERIES[series].name.toLowerCase()} item.</>}</div>
+    <XmasHint />
     {series === 'background' && <MoreScenesSoon compact />}
     {!complete && <>
       <div className="label">Could be inside <button className="link" onClick={() => onSeries(series)}>See full list →</button></div>

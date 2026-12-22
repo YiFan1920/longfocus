@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import cardArt from '../assets/box/card.webp';
-import { BOX_FRONT } from './BlindBox';
-import { RARITY, SERIES, oddsOf, type Item } from '../engine/items';
+import xmasCard from '../assets/xmas/card.webp';
+import { BOX_FRONT, XMAS_FRONT } from './BlindBox';
+import { BOXES, RARITY, boxOf, oddsOf, type Item } from '../engine/items';
 import { THUMBS } from '../scenes/images';
 import { BiscuitCanvas, ItemArt, type Outfit } from './pixel';
 
@@ -37,17 +38,17 @@ export function RewardCard({ item, outfit, width }: { item: Item; outfit: Outfit
       <div className="rc-tilt" ref={tilt}>
         <div className={'rc-flip r-' + item.rarity}>
           <div className="rc-face rc-front">
-            <img className="rc-art" src={cardArt} alt="" draggable={false} />
+            <img className="rc-art" src={item.set ? xmasCard : cardArt} alt="" draggable={false} />
             <div className="rc-glow" />
             {art}
             {TWINKLES.map(([x, y, d], i) => <Star key={i} x={x} y={y} d={d} />)}
             <div className="rc-name">
               <b>{item.name}</b>
-              <small>{SERIES[item.series].name} series · {r.label} · 1 in {Math.round(100 / odds)}</small>
+              <small>{BOXES[boxOf(item)].name} series · {r.label} · 1 in {Math.round(100 / odds)}</small>
             </div>
             <div className="rc-shine" />
           </div>
-          <div className="rc-face rc-back"><img src={BOX_FRONT} alt="" draggable={false} /></div>
+          <div className="rc-face rc-back"><img src={item.set ? XMAS_FRONT : BOX_FRONT} alt="" draggable={false} /></div>
         </div>
       </div>
     </div>

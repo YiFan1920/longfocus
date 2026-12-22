@@ -1,6 +1,6 @@
 // App state, saved in the browser (localStorage). One small store, read with useStore().
 import { useSyncExternalStore } from 'react';
-import { ITEMS, byId, type SeriesId } from './engine/items';
+import { ITEMS, byId, type BoxId, type SeriesId } from './engine/items';
 
 export type TimerFont = 'pixel' | 'serif' | 'fredoka' | 'clean';
 export interface Goal { id: string; text: string; done: boolean }
@@ -14,7 +14,8 @@ export interface Session {
 }
 /** One study session in the study log. `at` is when it ended. Subjects and ended-early sessions are only saved from the study log update on. */
 export interface HistoryEntry { at: number; minutes: number; series: SeriesId; itemId: string | null; subject?: string; early?: boolean }
-export interface Reward { series: SeriesId; itemId: string | null; minutes: number }
+/** `from`: who sent it, when the box was a Christmas gift. */
+export interface Reward { series: BoxId; itemId: string | null; minutes: number; from?: string }
 export interface State {
   version: number;
   onboarded: boolean;
@@ -32,6 +33,8 @@ export interface State {
   history: HistoryEntry[];
   sound: { music: boolean; ambience: boolean };   // study room music and the scene's background sounds
   giftBoxes: number;            // free blind boxes waiting to be opened (the welcome gift for signing in)
+  xmasBoxes: number[];          // Christmas boxes to keep or gift: each is the length of the session that earned it
+  giftsClaimed: string[];       // ids of friends' Christmas gifts already opened (one box per gift)
 }
 
 const KEY = 'longfocus:v1';
@@ -59,6 +62,8 @@ const fresh = (): State => ({
   lastMinutes: 50,
   history: [],
   giftBoxes: 0,
+  xmasBoxes: [],
+  giftsClaimed: [],
   sound: { music: true, ambience: true },
 });
 export const freshState = fresh;
@@ -84,6 +89,8 @@ function normalize(saved: Partial<State> & { version?: number }): State {
   const s = { ...fresh(), ...saved, version: saved.version ?? 1 } as State;
   s.owned = Array.from(new Set([...starter, ...(s.owned ?? []).filter(id => byId(id))]));
   s.history = Array.isArray(s.history) ? s.history : [];
+  s.xmasBoxes = Array.isArray(s.xmasBoxes) ? s.xmasBoxes : [];
+  s.giftsClaimed = Array.isArray(s.giftsClaimed) ? s.giftsClaimed : [];
   // Saves from before the plain background existed: start them on plain white too.
   if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
   Object.assign(s, dropTestGrants(s));
