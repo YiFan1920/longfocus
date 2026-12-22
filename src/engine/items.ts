@@ -23,7 +23,8 @@ export const SERIES: Record<SeriesId, { name: string; box: string; minutes: numb
   background: { name: 'Background', box: 'Background Blind Box', minutes: 120, colour: '#7A5AC8', soft: '#ECE6F8', deep: '#5A3CA8' },
 };
 export const BOXES: Record<BoxId, { name: string; box: string; minutes: number; colour: string; soft: string; deep: string }> = {
-  ...SERIES, christmas: { name: 'Christmas', box: 'Christmas Blind Box', minutes: 0, colour: '#3F8A5B', soft: '#E3F1E8', deep: '#C8393A' },
+  ...SERIES,
+  christmas: { name: 'Christmas', box: 'Christmas Blind Box', minutes: 0, colour: '#3F8A5B', soft: '#E3F1E8', deep: '#C8393A' },   // XMAS
 };
 const ell = (cx: number, cy: number, rx: number, ry: number) => (u: number, v: number) => ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < 1;
 

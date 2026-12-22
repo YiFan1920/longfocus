@@ -12,14 +12,14 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource/fredoka/latin-600.css';
 import '@fontsource/gaegu/latin-700.css';
-import '@fontsource/special-elite/latin-400.css';
+import '@fontsource/special-elite/latin-400.css';   // XMAS
 import './styles.css';
-import './christmas.css';
+import './christmas/christmas.css';   // XMAS
 import App from './App';
 import { initCloud } from './cloud';
-import { catchGiftLink } from './gifts';
+import { catchGiftLink } from './christmas/gifts';   // XMAS
 
 initCloud();
-catchGiftLink();
+catchGiftLink();   // XMAS
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

@@ -1,8 +1,8 @@
 // Christmas gifting: the event dates, and gift links.
 // A gift is just a link. Everything in it (names, note, study minutes) sits after the "#", which browsers never send to a server,
 // so notes are only ever seen by people who have the link.
-import { byId, type Item } from './engine/items';
-import type { State } from './state';
+import { byId, type Item } from '../engine/items';
+import type { State } from '../state';
 
 /** Christmas boxes can be earned until the end of 5 January (each person's own time). Gifts already sent can always be opened. */
 const ENDS = new Date(2027, 0, 6).getTime();

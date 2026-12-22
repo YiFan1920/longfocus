@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import cardArt from '../assets/box/card.webp';
-import xmasCard from '../assets/xmas/card.webp';
+import xmasCard from '../christmas/art/card.webp';   // XMAS
 import { BOX_FRONT, XMAS_FRONT } from './BlindBox';
 import { BOXES, RARITY, boxOf, oddsOf, type Item } from '../engine/items';
 import { THUMBS } from '../scenes/images';
@@ -38,7 +38,7 @@ export function RewardCard({ item, outfit, width }: { item: Item; outfit: Outfit
       <div className="rc-tilt" ref={tilt}>
         <div className={'rc-flip r-' + item.rarity}>
           <div className="rc-face rc-front">
-            <img className="rc-art" src={item.set ? xmasCard : cardArt} alt="" draggable={false} />
+            <img className="rc-art" src={item.set ? xmasCard : cardArt} alt="" draggable={false} />{/* XMAS */}
             <div className="rc-glow" />
             {art}
             {TWINKLES.map(([x, y, d], i) => <Star key={i} x={x} y={y} d={d} />)}

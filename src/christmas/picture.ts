@@ -1,7 +1,7 @@
 // "Save a picture for Stories": a tall 1080 x 1920 picture of Biscuit wearing the gift, drawn right in the browser.
-import { drawStill } from './engine/biscuit.js';
-import type { Item } from './engine/items';
-import type { Outfit } from './components/pixel';
+import { drawStill } from '../engine/biscuit.js';
+import type { Item } from '../engine/items';
+import type { Outfit } from '../components/pixel';
 
 export async function savePicture(item: Item, outfit: Outfit, from: string, minutes: number) {
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;

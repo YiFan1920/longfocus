@@ -131,10 +131,10 @@
 .done-xmas { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 16px; padding: 10px 14px; border-radius: 14px; background: #E3F1E8; color: #1F5A43; font-size: 14px; }
 
 .xmas-chips { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; position: relative; }
-.xmas-chip { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #BFDCCB; background: #EEF7F1; color: #1F5A43; border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 14px; min-height: 42px; }
-.xmas-chip.strong { background: #1F6048; border-color: #174A38; color: #fff; }
+.xmas-chip { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #174A38; background: #1F6048; color: #fff; border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 14px; min-height: 42px; }
 .xmas-link { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 6px 10px; }
-.xmas-hint { display: flex; align-items: center; gap: 10px; } .xmas-hint svg { flex: none; }
+.hint.xmas-hint { display: flex; align-items: center; gap: 10px; background: #EEF7F1; border: 1px solid #BFDCCB; color: #1F5A43; font-weight: 600; }
+.xmas-hint b { color: #1F6048; font-weight: 800; } .xmas-hint svg { flex: none; }
 .home > .snow { position: fixed; z-index: -1; }
 @media (max-width: 480px) { .evening-actions .btn { min-width: 0; flex: 1; padding: 12px 10px; white-space: nowrap; } .evening-actions { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .p-drift .env, .sheen::after, .wax-drop { animation: none; } .env, .env-flap, .card, .card-cover, .env-back, .env-front { transition-duration: .3s !important; } }

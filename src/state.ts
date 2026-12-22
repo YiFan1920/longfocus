@@ -1,6 +1,6 @@
 // App state, saved in the browser (localStorage). One small store, read with useStore().
 import { useSyncExternalStore } from 'react';
-import { ITEMS, byId, type BoxId, type SeriesId } from './engine/items';
+import { BOXES, ITEMS, byId, type BoxId, type SeriesId } from './engine/items';
 
 export type TimerFont = 'pixel' | 'serif' | 'fredoka' | 'clean';
 export interface Goal { id: string; text: string; done: boolean }
@@ -33,8 +33,8 @@ export interface State {
   history: HistoryEntry[];
   sound: { music: boolean; ambience: boolean };   // study room music and the scene's background sounds
   giftBoxes: number;            // free blind boxes waiting to be opened (the welcome gift for signing in)
-  xmasBoxes: number[];          // Christmas boxes to keep or gift: each is the length of the session that earned it
-  giftsClaimed: string[];       // ids of friends' Christmas gifts already opened (one box per gift)
+  xmasBoxes: number[];          // XMAS: Christmas boxes to keep or gift: each is the length of the session that earned it
+  giftsClaimed: string[];       // XMAS: ids of friends' Christmas gifts already opened (one box per gift)
 }
 
 const KEY = 'longfocus:v1';
@@ -59,8 +59,8 @@ const fresh = (): State => ({
   lastMinutes: 50,
   history: [],
   giftBoxes: 0,
-  xmasBoxes: [],
-  giftsClaimed: [],
+  xmasBoxes: [],       // XMAS
+  giftsClaimed: [],    // XMAS
   sound: { music: true, ambience: true },
 });
 export const freshState = fresh;
@@ -81,16 +81,20 @@ export function dropTestGrants(s: State): State {
   return { ...s, owned, equipped: { ...s.equipped, accessory, background, fur } };
 }
 
+/** An unopened box of a kind that no longer exists (a finished event) can't be shown. Its item is already in the wardrobe, so nothing is lost. */
+export const knownBox = (r: Reward | null) => r && r.series in BOXES ? r : null;
+
 /** Bring any saved progress (however old) up to date. */
 function normalize(saved: Partial<State> & { version?: number }): State {
   const s = { ...fresh(), ...saved, version: saved.version ?? 1 } as State;
   s.owned = Array.from(new Set([...starter, ...(s.owned ?? []).filter(id => byId(id))]));
   s.history = Array.isArray(s.history) ? s.history : [];
-  s.xmasBoxes = Array.isArray(s.xmasBoxes) ? s.xmasBoxes : [];
-  s.giftsClaimed = Array.isArray(s.giftsClaimed) ? s.giftsClaimed : [];
+  s.xmasBoxes = Array.isArray(s.xmasBoxes) ? s.xmasBoxes : [];             // XMAS
+  s.giftsClaimed = Array.isArray(s.giftsClaimed) ? s.giftsClaimed : [];    // XMAS
   // Saves from before the plain background existed: start them on plain white too.
   if (s.version < 2) { s.equipped.background = 'plain'; s.roomColour = 'white'; }
   Object.assign(s, dropTestGrants(s));
+  s.pending = knownBox(s.pending);
   s.timer = { ...fresh().timer, ...s.timer };
   s.sound = { ...fresh().sound, ...s.sound };
   if (!['pixel', 'serif', 'fredoka', 'clean'].includes(s.timer.font)) s.timer.font = 'fredoka';

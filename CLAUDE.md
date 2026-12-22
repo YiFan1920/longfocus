@@ -23,6 +23,10 @@ Read README.md first for how the app fits together (engine, items, scenes, scree
 - Dashboard-only views the owner created by hand in the SQL editor (not in schema.sql): `public.activity` (every event with email and plain-English description) and `public.sessions` (one row per session: email, length, box, status completed / ended early / in progress / left without finishing, minutes studied). Both use `security_invoker = on` and `revoke all ... from anon, authenticated`; any new view that reads `auth.users` must do the same.
 - Public pages: `public/about.html` (served as /about) and `public/privacy.html` (/privacy, includes a Google user data section). Update the privacy policy if the app starts collecting anything new.
 
+## Christmas event (temporary)
+- Ends by itself after 5 January 2027. The owner wants the code removed after that: follow `src/christmas/REMOVE.md` (keep `src/engine/christmas.ts`, or people lose items they won).
+- New event code goes in `src/christmas/`; mark any line in a shared file with `XMAS`.
+
 ## Art and look
 - Biscuit sprites are 47x30 cells; the neck must not show a gap between head and body in any pose (the owner checks this closely).
 - The owner likes a cosy, hand-drawn/comic, pixel-art feel; white backgrounds for marketing images.
